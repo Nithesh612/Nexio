@@ -22,7 +22,7 @@ import {
   Trash2,
   Scissors
 } from 'lucide-react';
-import { API_URL } from '../config/api';
+import { API_URL, authHeaders } from '../config/api';
 import EditLinkModal from '../components/EditLinkModal';
 import Pagination from '../components/Pagination';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
@@ -385,98 +385,7 @@ function getPricingClass(pricing = '') {
   return 'pricing-freemium';
 }
 
-const CURATED_DEFAULT_LINKS = [
-  {
-    id: 'curated-readymag',
-    title: 'Readymag',
-    desc: 'Create all kinds of websites with flexibility and complete creative freedom.',
-    url: 'https://readymag.com/?utm_source=toools&utm_medium=partnership_website&utm_campaign=main',
-    category: 'UI/UX',
-    collection: 'All Links',
-    tag: 'Web Builder',
-    pricing: 'FREEMIUM',
-    bannerUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6a85732e62373e8fdd649f78_readymag-website-builder.gif',
-    logoUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6a857854796820f3bb34f62e_logo-readymag.svg'
-  },
-  {
-    id: 'curated-lovable',
-    title: 'Lovable',
-    desc: 'Generate full-stack software, web apps and tools with autonomous AI engineer.',
-    url: 'https://lovable.dev',
-    category: 'AI',
-    collection: 'All Links',
-    tag: 'Graphic AI',
-    pricing: 'FREE TRIAL',
-    bannerUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/673dc05e197d0263be45cb97_lovable-ai-thumb.webp',
-    logoUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/673dc05e197d0263be45cb98_lovable-logo.png'
-  },
-  {
-    id: 'curated-framer',
-    title: 'Framer',
-    desc: 'Design and publish web sites at lightning speed with AI and no-code tools.',
-    url: 'https://framer.com',
-    category: 'UI/UX',
-    collection: 'All Links',
-    tag: 'Site Builder',
-    pricing: 'FREEMIUM',
-    bannerUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'curated-figma',
-    title: 'Figma',
-    desc: 'The leading collaborative interface design tool for modern product teams.',
-    url: 'https://figma.com',
-    category: 'UI/UX',
-    collection: 'All Links',
-    tag: 'UI/UX Design',
-    pricing: 'FREE + PAID',
-    bannerUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'curated-webflow',
-    title: 'Webflow',
-    desc: 'Build production-ready responsive websites visually with total code power.',
-    url: 'https://webflow.com',
-    category: 'UI/UX',
-    collection: 'All Links',
-    tag: 'Visual Dev',
-    pricing: 'FREEMIUM',
-    bannerUrl: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'curated-midjourney',
-    title: 'Midjourney',
-    desc: 'Generative artificial intelligence program generating stunning visuals from prompts.',
-    url: 'https://midjourney.com',
-    category: 'AI Image & Video',
-    collection: 'All Links',
-    tag: 'Graphic AI',
-    pricing: 'PAID',
-    bannerUrl: 'https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'curated-cursor',
-    title: 'Cursor AI',
-    desc: 'Built to make you extraordinarily productive, Cursor is the AI-first Code Editor.',
-    url: 'https://cursor.com',
-    category: 'Tools',
-    collection: 'All Links',
-    tag: 'Code Editor',
-    pricing: 'FREE TRIAL',
-    bannerUrl: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=600&auto=format&fit=crop'
-  },
-  {
-    id: 'curated-spline',
-    title: 'Spline 3D',
-    desc: 'Design and collaborate on 3D interactive web experiences in real time.',
-    url: 'https://spline.design',
-    category: 'Inspiration',
-    collection: 'All Links',
-    tag: '3D & Motion',
-    pricing: 'FREEMIUM',
-    bannerUrl: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=80&w=600&auto=format&fit=crop'
-  }
-];
+const CURATED_DEFAULT_LINKS = [];
 
 export default function LinksSection({ savedLinks = [], onAddLink }) {
   const [activeTab, setActiveTab] = useState('all');
@@ -524,7 +433,7 @@ export default function LinksSection({ savedLinks = [], onAddLink }) {
     readLater: Boolean(link.readLater)
   }));
 
-  const mappedLinks = userMappedLinks.length > 0 ? userMappedLinks : CURATED_DEFAULT_LINKS;
+  const mappedLinks = userMappedLinks;
 
   // Selected tab configuration
   const currentTabConfig = tabs.find(t => t.id === activeTab);
@@ -589,13 +498,13 @@ export default function LinksSection({ savedLinks = [], onAddLink }) {
       if (!isFallbackId) {
         await fetch(`${API_URL}/${editId}`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify(payload)
         });
       } else {
         await fetch(API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify(payload)
         });
       }
@@ -626,7 +535,10 @@ export default function LinksSection({ savedLinks = [], onAddLink }) {
       const isFallbackId = !deleteId || String(deleteId).startsWith('ct') || String(deleteId).startsWith('preset-') || String(deleteId).startsWith('live-');
 
       if (!isFallbackId) {
-        await fetch(`${API_URL}/${deleteId}`, { method: 'DELETE' });
+        await fetch(`${API_URL}/${deleteId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        });
       }
 
       try {

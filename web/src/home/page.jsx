@@ -18,85 +18,9 @@ import Footer from '../components/Footer'
 import Header from '../components/Header'
 import ToastContainer, { showToast } from '../components/Toast'
 import GlobalSearchModal from '../dashbord/GlobalSearchModal'
-import { API_URL, API_BASE_URL } from '../config/api'
+import { API_URL, API_BASE_URL, authHeaders } from '../config/api'
 
-const initialLinks = [
-  {
-    id: 1,
-    title: 'The art of building a second brain',
-    url: 'fortelabs.com/blog/basboverview',
-    source: 'Forte Labs',
-    type: 'Article',
-    collection: 'Personal growth',
-    description: 'A practical system for organizing ideas, notes, and your digital life.',
-    tags: ['thinking', 'notes', 'productivity'],
-    color: '#cdebdc',
-    letter: 'F',
-    saved: 'Today',
-    favorite: true,
-    readLater: true,
-  },
-  {
-    id: 2,
-    title: 'React documentation: hooks reference',
-    url: 'react.dev/reference/react',
-    source: 'React',
-    type: 'Docs',
-    collection: 'Development',
-    description: 'Official React reference for hooks, components, and application APIs.',
-    tags: ['react', 'frontend', 'docs'],
-    color: '#d7e7ff',
-    letter: 'R',
-    saved: 'Yesterday',
-    favorite: false,
-    readLater: false,
-  },
-  {
-    id: 3,
-    title: 'CSS tricks guide to grid',
-    url: 'css-tricks.com/snippets/css/complete-guide-grid',
-    source: 'CSS-Tricks',
-    type: 'Guide',
-    collection: 'Design',
-    description: 'A visual reference for CSS grid layout, placement, and responsive patterns.',
-    tags: ['css', 'layout', 'design'],
-    color: '#ffe4bd',
-    letter: 'C',
-    saved: '2 days ago',
-    favorite: true,
-    readLater: false,
-  },
-  {
-    id: 4,
-    title: 'Startup library: product market fit',
-    url: 'www.ycombinator.com/library',
-    source: 'Y Combinator',
-    type: 'Research',
-    collection: 'Business',
-    description: 'Essays and talks about startup building, markets, and product strategy.',
-    tags: ['startup', 'strategy', 'market'],
-    color: '#ffd6cc',
-    letter: 'Y',
-    saved: 'Last week',
-    favorite: false,
-    readLater: true,
-  },
-  {
-    id: 5,
-    title: 'Local travel places shortlist',
-    url: 'maps.google.com',
-    source: 'Google Maps',
-    type: 'Map',
-    collection: 'Personal',
-    description: 'Saved places and travel references for planning future trips.',
-    tags: ['travel', 'places', 'personal'],
-    color: '#d9d6ff',
-    letter: 'M',
-    saved: 'Aug 20',
-    favorite: false,
-    readLater: false,
-  },
-]
+const initialLinks = [];
 
 const sidebarFilters = ['All links', 'Saved', 'Favorites']
 const collections = ['Development', 'Design', 'Research', 'Business', 'Personal growth']
@@ -474,9 +398,9 @@ export default function Home() {
         fetch(API_URL).catch(() => ({ ok: false })),
         fetch(`${API_BASE_URL}/api/ai-tools`).catch(() => ({ ok: false }))
       ])
-      
+
       let allLinks = []
-      
+
       if (res.ok) {
         const data = await res.json().catch(() => [])
         if (Array.isArray(data) && data.length > 0) {
@@ -549,24 +473,26 @@ export default function Home() {
             favorite: false,
             readLater: false,
             bannerUrl: item.bannerUrl || '',
-            logoUrl: '' 
+            logoUrl: ''
           }))
           allLinks = [...allLinks, ...formattedAi]
         }
       }
-      
+
       if (allLinks.length > 0) {
         setDbLinks(allLinks)
-        setLinks([...allLinks, ...initialLinks])
+        setLinks(allLinks)
         setSelected(allLinks[0])
       } else {
-        setLinks(initialLinks)
-        setSelected(initialLinks[0])
+        setDbLinks([])
+        setLinks([])
+        setSelected(null)
       }
     } catch (err) {
       console.error('Error fetching links:', err)
-      setLinks(initialLinks)
-      setSelected(initialLinks[0])
+      setDbLinks([])
+      setLinks([])
+      setSelected(null)
     } finally {
       setLoading(false)
     }
@@ -673,10 +599,10 @@ export default function Home() {
       String(selectedCategory).toLowerCase().includes('image') || String(selectedCategory).toLowerCase().includes('video')
         ? 'art-images'
         : String(selectedCategory).toLowerCase().includes('chat') || String(selectedCategory).toLowerCase().includes('llm')
-        ? 'copy-llm'
-        : String(selectedCategory).toLowerCase().includes('3d') || String(selectedCategory).toLowerCase().includes('motion')
-        ? '3d-motion'
-        : 'ui-web'
+          ? 'copy-llm'
+          : String(selectedCategory).toLowerCase().includes('3d') || String(selectedCategory).toLowerCase().includes('motion')
+            ? '3d-motion'
+            : 'ui-web'
     )
 
     try {
@@ -684,11 +610,11 @@ export default function Home() {
         // Automatically add to global AI Tools directory as well
         const baseId = derivedTitle.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '') || 'ai-tool'
         const toolId = `${baseId}-${Date.now().toString().slice(-4)}`
-        
+
         try {
           const aiRes = await fetch(`${API_BASE_URL}/api/ai-tools`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: authHeaders(),
             body: JSON.stringify({
               toolId,
               name: derivedTitle,
@@ -703,7 +629,7 @@ export default function Home() {
               showInEssential: false
             })
           })
-          
+
           if (!aiRes.ok) {
             const errData = await aiRes.text();
             console.error('AI Tools Sync Error:', errData);
@@ -719,7 +645,7 @@ export default function Home() {
       // Save directly into MongoDB
       const res = await fetch(API_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           title: derivedTitle,
           url: cleanUrl,
@@ -819,7 +745,7 @@ export default function Home() {
 
       const res = await fetch(`${API_URL}/import`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ links: parsedLinks }),
       })
       const data = await res.json().catch(() => ({}))
@@ -876,8 +802,8 @@ export default function Home() {
           onNavigateToEditing={() => handleSetView('editing')}
         />
       ) : view === 'ai-tools' ? (
-        <AIToolsPage 
-          onBackToHome={() => handleSetView('landing')} 
+        <AIToolsPage
+          onBackToHome={() => handleSetView('landing')}
           onNavigateToDesign={() => handleSetView('design')}
           onNavigateToSkills={() => handleSetView('skills')}
           onNavigateToEditing={() => handleSetView('editing')}
@@ -900,8 +826,8 @@ export default function Home() {
           onLogout={handleLogout}
         />
       ) : view === 'design' ? (
-        <DesignPage 
-          onBack={() => handleSetView('landing')} 
+        <DesignPage
+          onBack={() => handleSetView('landing')}
           onNavigateToAITools={() => handleSetView('ai-tools')}
           onNavigateToSkills={() => handleSetView('skills')}
           onNavigateToEditing={() => handleSetView('editing')}
@@ -941,7 +867,7 @@ export default function Home() {
             onLogin={() => handleSetView('login')}
             onLogout={handleLogout}
           />
-          
+
           <Hero onNavigate={handleSetView} onAddLink={handleAddLink} />
           <CategoryNav refreshTrigger={refreshTrigger} onAddLink={handleAddLink} onNavigateToAITools={() => handleSetView('ai-tools')} />
           <FeaturedQuickAssets />

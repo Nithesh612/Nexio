@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const router = express.Router();
+const { requireAuth } = require("../middleware/auth");
 
 function ensureProtocol(url) {
     if (!url) return '';
@@ -512,7 +513,7 @@ router.get("/quickassets", async (req, res) => {
 });
 
 // POST seed default quick assets into 'Quick-assets' collection in MongoDB
-router.post("/seed", async (req, res) => {
+router.post("/seed", requireAuth, async (req, res) => {
     try {
         const quickCount = await QuickAsset.countDocuments();
         if (quickCount > 0) {
@@ -556,7 +557,7 @@ router.get("/export", async (req, res) => {
 });
 
 // POST import links from parsed JSON/CSV data
-router.post("/import", async (req, res) => {
+router.post("/import", requireAuth, async (req, res) => {
     try {
         const incomingLinks = Array.isArray(req.body)
             ? req.body
@@ -618,7 +619,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST create new link or quick asset
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
     try {
         const { title, url, category, description, collection, favorite, readLater, badge, logoUrl, bannerUrl } = req.body;
 
@@ -693,7 +694,7 @@ router.post("/", async (req, res) => {
 });
 
 // PUT update link or quick asset
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireAuth, async (req, res) => {
     try {
         const { title, url, category, description, collection, favorite, readLater, badge, logoUrl, bannerUrl } = req.body;
 
@@ -746,7 +747,7 @@ router.put("/:id", async (req, res) => {
 });
 
 // DELETE link or quick asset
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, async (req, res) => {
     try {
         let deleted = await QuickAsset.findByIdAndDelete(req.params.id);
         if (!deleted) {

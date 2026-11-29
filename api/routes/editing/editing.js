@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Editing = require('./page');
+const { requireAuth } = require('../../middleware/auth');
 
 function ensureProtocol(url) {
   if (!url) return '';
@@ -54,7 +55,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { title, url, category, description, collection, badge, logoUrl, bannerUrl, favorite, readLater } = req.body;
 
@@ -97,7 +98,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAuth, async (req, res) => {
   try {
     const { title, url, category, description, collection, badge, logoUrl, bannerUrl, favorite, readLater } = req.body;
 
@@ -142,7 +143,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const deleted = await Editing.findByIdAndDelete(req.params.id);
     if (!deleted) {

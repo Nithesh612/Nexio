@@ -35,8 +35,37 @@ export const API_SKILLS_URL = `${API_BASE_URL}/skills`;
 export const API_EDITING_URL = `${API_BASE_URL}/editing`;
 export const API_AI_TOOLS_URL = `${API_BASE_URL}/api/ai-tools`;
 
-if (typeof window !== 'undefined') {
-  console.log('🔗 Nexio Backend Connected to:', API_URL);
+/**
+ * Get the stored JWT token for authenticated API requests.
+ */
+export function getAuthToken() {
+  try {
+    const stored = localStorage.getItem('nexio_auth');
+    if (stored) {
+      const parsed = JSON.parse(stored);
+      if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
+        localStorage.removeItem('nexio_auth');
+        return null;
+      }
+      return parsed.token || null;
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return null;
+}
+
+/**
+ * Returns headers object with Authorization bearer token if available.
+ * Use this for all POST/PUT/DELETE fetch calls.
+ */
+export function authHeaders(extraHeaders = {}) {
+  const headers = { 'Content-Type': 'application/json', ...extraHeaders };
+  const token = getAuthToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
 }
 
 export default {

@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Edit2, Trash2 } from 'lucide-react';
-import { API_BASE_URL } from '../config/api';
+import { API_BASE_URL, authHeaders } from '../config/api';
 import EditAIToolModal from '../components/EditAIToolModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
 
@@ -94,7 +94,7 @@ export default function EssentialAITools({ onNavigateToDesign }) {
       const editId = updatedTool._id || updatedTool.id || updatedTool.toolId;
       const res = await fetch(`${API_BASE_URL}/api/ai-tools/${editId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify(updatedTool)
       });
       if (res.ok) {
@@ -115,7 +115,8 @@ export default function EssentialAITools({ onNavigateToDesign }) {
     try {
       const deleteId = toolToDelete._id || toolToDelete.id || toolToDelete.toolId;
       const res = await fetch(`${API_BASE_URL}/api/ai-tools/${deleteId}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: authHeaders()
       });
       if (res.ok) {
         const deletedTitle = toolToDelete.name || 'AI Tool';

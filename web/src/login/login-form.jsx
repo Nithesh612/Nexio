@@ -37,6 +37,7 @@ export function LoginForm({ onLoginSuccess, className, ...props }) {
       if (response.ok && data.success) {
         const authData = {
           ...data.user,
+          token: data.token,
           expiresAt: Date.now() + 24 * 60 * 60 * 1000 // 1 day in milliseconds
         }
         localStorage.setItem('nexio_auth', JSON.stringify(authData))

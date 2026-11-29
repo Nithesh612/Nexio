@@ -39,7 +39,7 @@ import LottieAnimation from '../home/LottieAnimation'
 import GlobalSearchModal from './GlobalSearchModal'
 import EditLinkModal from '../components/EditLinkModal'
 import emptyAnimation from '../assets/svg/Man and robot with computers sitting together in workplace.json'
-import { API_BASE_URL, API_URL } from '../config/api'
+import { API_BASE_URL, API_URL, authHeaders } from '../config/api'
 import { FEATURED_QUICK_ASSETS } from '../config/featuredQuickAssets'
 GlobalWorkerOptions.workerSrc = pdfWorkerUrl
 
@@ -1160,7 +1160,7 @@ function AIToolsManager() {
         `${API_BASE_URL}/api/ai-tools${editId ? `/${editId}` : ''}`,
         {
           method: editId ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify(payload),
         }
       )
@@ -1195,7 +1195,10 @@ function AIToolsManager() {
     setIsDeleting(true)
     const id = itemToDelete._id || itemToDelete.id
     try {
-      const response = await fetch(`${API_BASE_URL}/api/ai-tools/${id}`, { method: 'DELETE' })
+      const response = await fetch(`${API_BASE_URL}/api/ai-tools/${id}`, {
+        method: 'DELETE',
+        headers: authHeaders()
+      })
       const data = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(data.message || data.error || 'Could not delete AI tool.')
 
@@ -1227,7 +1230,7 @@ function AIToolsManager() {
       const id = tool._id || tool.id
       const response = await fetch(`${API_BASE_URL}/api/ai-tools/${id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ ...tool, showInEssential: nextValue }),
       })
       const data = await response.json().catch(() => ({}))
@@ -2144,7 +2147,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
     try {
       const response = await fetch(`${API_URL}/${linkId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           title: selectedLink.title,
           url: selectedLink.url,
@@ -2190,7 +2193,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
     try {
       const response = await fetch(`${API_URL}/${linkId}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           title: selectedLink.title,
           url: selectedLink.url,
@@ -2352,7 +2355,10 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
     try {
       if (!isFallbackId) {
         // Has a real MongoDB ObjectId — delete from DB
-        const res = await fetch(`${API_URL}/${deleteId}`, { method: 'DELETE' })
+        const res = await fetch(`${API_URL}/${deleteId}`, {
+          method: 'DELETE',
+          headers: authHeaders()
+        })
         if (!res.ok && res.status !== 404) throw new Error('Delete failed')
       }
 
@@ -2466,7 +2472,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
 
         const response = await fetch(`${API_URL}/import`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders(),
           body: JSON.stringify({ links }),
         })
         const result = await response.json().catch(() => ({}))
