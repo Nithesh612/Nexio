@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
-import Hero from './hero'
-import CategoryNav from './CategoryNav'
-import LinksSection from './links'
-import GoogleSection from './google'
-import SaveLinkModal from './SaveLinkModal'
-import DashboardPage from '../dashbord/page'
-import DesignPage from '../design/page'
-import AIToolsPage from '../AI-tools/page'
-import EditingPage from '../Editing/editing'
-import LoginPage from '../login/page'
-import SkillsPage from '../skills/page'
-import AnimatedConnect01 from '../components/fonts/animation/ai-saas-integrations'
-import EssentialAITools from './EssentialAITools'
-import FeaturedQuickAssets from './FeaturedQuickAssets'
-import NewsletterSection from '../components/NewsletterSection'
+import Hero from './home/hero'
+import CategoryNav from './home/CategoryNav'
+import LinksSection from './home/links'
+import GoogleSection from './home/google'
+import SaveLinkModal from '../components/SaveLinkModal'
+import DashboardPage from './DashboardPage'
+import DesignPage from './DesignPage'
+import AIToolsPage from './AIToolsPage'
+import EditingPage from './EditingPage'
+import LoginPage from './LoginPage'
+import SkillsPage from './SkillsPage'
+import EssentialAITools from './home/EssentialAITools'
+import FeaturedQuickAssets from './home/FeaturedQuickAssets'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 import ToastContainer, { showToast } from '../components/Toast'
-import GlobalSearchModal from '../dashbord/GlobalSearchModal'
+import GlobalSearchModal from '../components/GlobalSearchModal'
 import { API_URL, API_BASE_URL, authHeaders } from '../config/api'
 
 const initialLinks = [];
@@ -874,8 +872,6 @@ export default function Home() {
           <EssentialAITools onNavigateToDesign={() => handleSetView('ai-tools')} />
           <LinksSection savedLinks={dbLinks} onAddLink={handleAddLink} />
           <GoogleSection savedLinks={dbLinks} onAddLink={handleAddLink} />
-          <AnimatedConnect01 />
-          <NewsletterSection />
           <Footer onNavigate={handleSetView} />
         </>
       )}

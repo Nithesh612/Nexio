@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Plus, LogIn, LogOut, User, Search } from 'lucide-react'
+import NexioLogo from './NexioLogo'
 import './Header.css'
 
 const NAV_LINKS = [
@@ -12,6 +13,64 @@ const NAV_LINKS = [
 
 export default function Header({ currentView = 'landing', onNavigate, onAddLink, onOpenSearch, user, onLogin, onLogout }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const navRef = useRef(null)
+  const pillRef = useRef(null)
+  const linkRefs = useRef({})
+  const [pillStyle, setPillStyle] = useState(() => {
+    const prev = typeof window !== 'undefined' ? window.__nexioNavPillRect : null
+    return prev
+      ? { left: prev.left, width: prev.width, opacity: 1, animate: false }
+      : { left: 0, width: 0, opacity: 0, animate: false }
+  })
+
+  useLayoutEffect(() => {
+    const activeEl = linkRefs.current[currentView]
+    if (!activeEl || !navRef.current) {
+      setPillStyle((prev) => ({ ...prev, opacity: 0 }))
+      return
+    }
+
+    const targetLeft = activeEl.offsetLeft
+    const targetWidth = activeEl.offsetWidth
+    const prevRect = typeof window !== 'undefined' ? window.__nexioNavPillRect : null
+
+    if (prevRect && (prevRect.left !== targetLeft || prevRect.width !== targetWidth)) {
+      setPillStyle({ left: prevRect.left, width: prevRect.width, opacity: 1, animate: false })
+      let raf2 = 0
+      const raf1 = requestAnimationFrame(() => {
+        if (pillRef.current) {
+          void pillRef.current.getBoundingClientRect()
+        }
+        raf2 = requestAnimationFrame(() => {
+          setPillStyle({ left: targetLeft, width: targetWidth, opacity: 1, animate: true })
+        })
+      })
+      window.__nexioNavPillRect = { left: targetLeft, width: targetWidth }
+      return () => {
+        cancelAnimationFrame(raf1)
+        if (raf2) cancelAnimationFrame(raf2)
+      }
+    }
+
+    setPillStyle({ left: targetLeft, width: targetWidth, opacity: 1, animate: false })
+    if (typeof window !== 'undefined') {
+      window.__nexioNavPillRect = { left: targetLeft, width: targetWidth }
+    }
+  }, [currentView])
+
+  useEffect(() => {
+    const handleResize = () => {
+      const activeEl = linkRefs.current[currentView]
+      if (!activeEl) return
+      const next = { left: activeEl.offsetLeft, width: activeEl.offsetWidth }
+      setPillStyle({ ...next, opacity: 1, animate: false })
+      if (typeof window !== 'undefined') {
+        window.__nexioNavPillRect = next
+      }
+    }
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [currentView])
 
   const getStoredUser = () => {
     try {
@@ -110,30 +169,7 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
           }}
           aria-label="Nexio-Hub Home"
         >
-          <div className="v-brand-icon-box">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M4 19V5L12 13V5L20 13V19L12 11V19L4 19Z"
-                fill="none"
-              />
-              <path
-                d="M5 19L5 5L12 13.5L19 5V19"
-                stroke="#f43f5e"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="5" cy="5" r="2" fill="#0f172a" stroke="#f43f5e" strokeWidth="1.5" />
-              <circle cx="12" cy="13.5" r="2.2" fill="#f43f5e" />
-              <circle cx="19" cy="5" r="2" fill="#0f172a" stroke="#f43f5e" strokeWidth="1.5" />
-              <circle cx="19" cy="19" r="2" fill="#f43f5e" />
-              <circle cx="5" cy="19" r="2" fill="#f43f5e" />
-            </svg>
-          </div>
-          <div className="v-brand-text">
-            <span className="v-brand-name">Nexio</span>
-            <span className="v-brand-hub-badge">HUB</span>
-          </div>
+          <NexioLogo size={32} showHub={true} variant="dark" />
         </a>
 
         {/* Desktop nav */}
@@ -141,14 +177,30 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
           className={`v-header-actions${menuOpen ? ' open' : ''}`}
           id="tablet-navigation"
         >
-          <nav className="v-nav" aria-label="Primary">
+          <nav className="v-nav" aria-label="Primary" ref={navRef}>
+            <span
+              ref={pillRef}
+              className="v-nav-pill"
+              aria-hidden="true"
+              style={{
+                transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                width: `${pillStyle.width}px`,
+                opacity: pillStyle.opacity,
+                transition: pillStyle.animate
+                  ? 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease'
+                  : 'none',
+              }}
+            />
             {NAV_LINKS.map(({ label, targetView, hash }) => {
               const isActive = currentView === targetView
               return (
                 <a
                   key={label}
+                  ref={(el) => {
+                    if (el) linkRefs.current[targetView] = el
+                  }}
                   href={hash}
-                  className={`v-nav-link cursor-pointer ${isActive ? 'active text-black font-bold' : ''}`}
+                  className={`v-nav-link cursor-pointer ${isActive ? 'active' : ''}`}
                   onClick={(e) => handleNavClick(e, targetView, hash)}
                 >
                   {label}

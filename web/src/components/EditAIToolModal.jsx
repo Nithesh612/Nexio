@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Edit2, X, Plus } from 'lucide-react';
-import '../home/SaveLinkModal.css';
+import './SaveLinkModal.css';
 
 const AI_CATEGORIES = [
   { id: 'ui-web', label: 'UI & Web' },

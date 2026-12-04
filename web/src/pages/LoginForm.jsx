@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Eye, EyeOff, Check } from 'lucide-react'
 
 import { API_BASE_URL } from '../config/api'
+import { NexioMark } from '../components/NexioLogo'
 
 export function LoginForm({ onLoginSuccess, className, ...props }) {
   const [email, setEmail] = useState('')
@@ -55,40 +56,13 @@ export function LoginForm({ onLoginSuccess, className, ...props }) {
     }
   }
 
-  const handleSocialLogin = (provider) => {
-    setError('')
-    setIsLoading(true)
-    setTimeout(() => {
-      const user = {
-        email: `user@${provider.toLowerCase()}.com`,
-        name: `${provider} User`,
-        avatar: provider.charAt(0).toUpperCase(),
-        loginTime: new Date().toISOString(),
-        expiresAt: Date.now() + 24 * 60 * 60 * 1000 // 1 day
-      }
-      localStorage.setItem('nexio_auth', JSON.stringify(user))
-      setShowSuccess(true)
-      setTimeout(() => {
-        if (onLoginSuccess) onLoginSuccess(user)
-      }, 300)
-    }, 1000)
-  }
-
   return (
     <div className={`flex flex-col gap-5 ${className || ''}`} {...props}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
         {/* Brand */}
         <div className="flex flex-col items-center gap-2.5 mb-7">
-          <div className="w-10 h-10 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center transition-transform hover:-rotate-3 hover:scale-105 cursor-pointer">
-            <svg viewBox="0 0 32 32" fill="none" className="w-6 h-6">
-              <path
-                d="M9 23V9L23 23V9"
-                stroke="#111827"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
+          <div className="transition-transform hover:-rotate-3 hover:scale-105 cursor-pointer">
+            <NexioMark size={40} />
           </div>
           <h1 className="text-xl font-bold text-gray-900 tracking-tight">Welcome to Nexio</h1>
           <p className="text-sm text-gray-500 text-center">

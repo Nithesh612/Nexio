@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Search, Sparkles, Compass, Zap, ExternalLink } from "lucide-react";
+import { ArrowRight, Search, Compass, Zap, ExternalLink } from "lucide-react";
 
 // Safe classnames merger without requiring clsx/tailwind-merge
 function cn(...classes) {
@@ -144,7 +144,7 @@ export const Skiper58 = ({ onNavigate, onAddLink }) => {
 
         {/* Unslopped Tactile Badge */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-slate-700/60 text-[11px] font-medium tracking-wide text-slate-300 uppercase mb-5 shadow-sm">
-          <Sparkles size={12} className="text-indigo-400" />
+          <Compass size={13} className="text-indigo-400" />
           <span>Curated Creative Intelligence</span>
         </div>
 

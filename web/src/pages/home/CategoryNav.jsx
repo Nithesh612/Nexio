@@ -10,15 +10,15 @@ import {
   Compass,
   Folder
 } from 'lucide-react';
-import LottieAnimation from './LottieAnimation';
-import emptyAnimation from '../assets/svg/Man and robot with computers sitting together in workplace.json';
-import { API_URL } from '../config/api';
+import LottieAnimation from '../../components/LottieAnimation';
+import emptyAnimation from '../../assets/svg/Man and robot with computers sitting together in workplace.json';
+import { API_URL } from '../../config/api';
 import './CategoryNav.css';
 
 const categoryMap = {
   all: 'All Links',
   uiux: 'UI/UX',
-  'ai-agents': 'AI Agents',
+  'ai-agents': 'AI Tools',
   'editing': 'Editing',
   design: 'Design',
   inspiration: 'Inspiration',
@@ -37,7 +37,7 @@ function mapCategoryToId(category) {
   if (!category) return 'all';
   const lower = category.toLowerCase();
   if (lower === 'ui/ux' || lower === 'uiux') return 'uiux';
-  if (lower === 'ai agents' || lower === 'ai-agents' || lower === 'ai image & video' || lower === 'ai') return 'ai-agents';
+  if (lower === 'ai agents' || lower === 'ai-agents' || lower === 'ai tools' || lower === 'ai tool' || lower === 'ai image & video' || lower === 'ai') return 'ai-agents';
   if (lower === 'editing') return 'editing';
   if (lower === 'inspiration' || lower === 'design') return 'inspiration';
   return 'all';
@@ -63,7 +63,7 @@ export default function CategoryNav({ refreshTrigger, onAddLink }) {
   const categories = [
     { id: 'all', label: 'All Links', icon: <Link2 size={15} /> },
     { id: 'uiux', label: 'UI/UX', icon: <LayoutGrid size={15} /> },
-    { id: 'ai-agents', label: 'AI Agents', icon: <Bot size={15} /> },
+    { id: 'ai-agents', label: 'AI Tools', icon: <Bot size={15} /> },
     { id: 'editing', label: 'Editing', icon: <BookOpen size={15} /> },
     { id: 'inspiration', label: 'Inspiration', icon: <Sparkles size={15} /> },
   ];

@@ -17,7 +17,7 @@
 .save-modal-card {
   position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: 500px;
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
@@ -26,7 +26,7 @@
   -ms-overflow-style: none;
   background: #ffffff;
   border-radius: 20px;
-  padding: 28px;
+  padding: 22px 24px;
   box-shadow: 
     0 20px 45px -10px rgba(0, 0, 0, 0.2),
     0 0 0 1px rgba(0, 0, 0, 0.05);
@@ -124,7 +124,7 @@
 .save-modal-form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 /* Input Group */
@@ -298,13 +298,26 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   cursor: pointer;
-  padding: 0;
-  border-radius: 4px;
-  background: transparent;
-  border: none;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   transition: all 0.2s ease;
   user-select: none;
+}
+
+.multi-select-checkbox-toggle:hover {
+  border-color: #cbd5e1;
+  background: #f1f5f9;
+}
+
+.multi-select-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1;
 }
 
 .multi-select-checkbox-toggle input[type="checkbox"] {
@@ -377,7 +390,7 @@
 .category-chips-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
   position: relative;
 }
 
@@ -385,12 +398,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 8px 10px;
   background: #f8fafc;
   border: 1.5px solid #e2e8f0;
-  border-radius: 12px;
-  font-size: 12.5px;
+  border-radius: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #475569;
   cursor: pointer;

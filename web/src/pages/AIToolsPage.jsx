@@ -1,41 +1,20 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Header from '../components/Header'
-import NewsletterSection from '../components/NewsletterSection'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
-import { API_URL, API_BASE_URL } from '../config/api'
+import { API_BASE_URL } from '../config/api'
 
 import {
-  ArrowLeft,
   Search,
-  SlidersHorizontal,
-  Sparkles,
-  ExternalLink,
   Heart,
-  Bookmark,
-  Layers,
   Box,
   Palette,
-  Type,
   LayoutGrid,
-  Zap,
   Flame,
   ArrowUpRight,
-  TrendingUp,
-  Globe,
   Monitor,
-  Smartphone,
   Terminal,
-  Download,
-  Share2,
-  Check,
-  ChevronRight,
-  Send,
-  Eye,
-  Filter,
   Wand2,
-  Code2,
-  Video,
   Bot,
   X
 } from 'lucide-react'
@@ -85,391 +64,6 @@ const FEATURED_AI_HERO = [
     tag: 'LLM',
     pricing: 'FREEMIUM',
     isPartner: false
-  }
-]
-
-// Comprehensive AI Tools Directory Database
-const AI_TOOLS_DIRECTORY = [
-  // UI & Web Builders
-  {
-    id: 'lovable',
-    name: 'Lovable',
-    desc: 'Create apps and websites by chatting with AI.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: true,
-    url: 'https://lovablelabs.pxf.io/4aoVMo',
-    bannerType: 'lovable'
-  },
-  {
-    id: 'bolt',
-    name: 'Bolt',
-    desc: 'Create stunning apps and websites by chatting with AI.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://bolt.new/?ref=toools',
-    bannerType: 'bolt'
-  },
-  {
-    id: 'webflow-ai',
-    name: 'Webflow AI',
-    desc: "Build websites even faster with Webflow's new AI tools.",
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: true,
-    url: 'https://try.webflow.com/via-toools',
-    bannerType: 'webflow'
-  },
-  {
-    id: 'framer-ai',
-    name: 'Framer AI',
-    desc: 'Design websites faster with intelligent tools.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: true,
-    url: 'https://framer.link/toools',
-    bannerType: 'framer'
-  },
-  {
-    id: 'v0',
-    name: 'v0',
-    desc: 'Generative UI system powered by AI from Vercel.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://v0.dev/?via=toools',
-    bannerType: 'v0'
-  },
-  {
-    id: 'relume',
-    name: 'Relume',
-    desc: 'Generate sitemaps and wireframes with AI in seconds.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://library.relume.io/?via=toools',
-    bannerType: 'relume'
-  },
-  {
-    id: 'cursor',
-    name: 'Cursor',
-    desc: 'AI-powered code editor built for extraordinary productivity.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.cursor.com/?via=toools',
-    bannerType: 'cursor'
-  },
-  {
-    id: 'figma-ai',
-    name: 'Figma AI',
-    desc: "Figma's built-in AI features for faster design workflows.",
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.figma.com/ai/?via=toools',
-    bannerType: 'figma'
-  },
-  {
-    id: 'uizard',
-    name: 'Uizard',
-    desc: 'Design wireframes, mockups, and prototypes in minutes with AI.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://uizard.io/?via=toools',
-    bannerType: 'uizard'
-  },
-  {
-    id: 'dora-ai',
-    name: 'Dora AI',
-    desc: 'Generate 3D animated websites using one single prompt.',
-    category: 'ui-web',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.dora.run/ai?via=toools',
-    bannerType: 'dora'
-  },
-
-  // Image & Art Generation
-  {
-    id: 'firefly',
-    name: 'Adobe Firefly',
-    desc: 'A suite of generative AI models and tools by Adobe.',
-    category: 'art-images',
-    pricing: 'FREE + PAID',
-    isPartner: false,
-    url: 'https://www.adobe.com/products/firefly.html',
-    bannerType: 'firefly'
-  },
-  {
-    id: 'midjourney',
-    name: 'Midjourney',
-    desc: 'AI-powered platform for creating stunning digital art.',
-    category: 'art-images',
-    pricing: 'FREE + PAID',
-    isPartner: false,
-    url: 'https://www.midjourney.com/?via=toools',
-    bannerType: 'midjourney'
-  },
-  {
-    id: 'krea',
-    name: 'Krea',
-    desc: 'An easy way to generate images, video and sound with AI.',
-    category: 'art-images',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.krea.ai/?via=toools',
-    bannerType: 'krea'
-  },
-  {
-    id: 'recraft',
-    name: 'Recraft',
-    desc: 'Generate consistent vector art, 3D and illustrations.',
-    category: 'art-images',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.recraft.ai/?via=toools',
-    bannerType: 'recraft'
-  },
-  {
-    id: 'flux',
-    name: 'Flux.1',
-    desc: 'State-of-the-art open weights image generation model by Black Forest Labs.',
-    category: 'art-images',
-    pricing: 'FREE + PAID',
-    isPartner: false,
-    url: 'https://blackforestlabs.ai/?via=toools',
-    bannerType: 'flux'
-  },
-  {
-    id: 'leonardo',
-    name: 'Leonardo.ai',
-    desc: 'Create production-quality visual assets for your creative projects.',
-    category: 'art-images',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://leonardo.ai/?via=toools',
-    bannerType: 'leonardo'
-  },
-  {
-    id: 'ideogram',
-    name: 'Ideogram',
-    desc: 'Generative AI model with state of the art typography rendering.',
-    category: 'art-images',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://ideogram.ai/?via=toools',
-    bannerType: 'ideogram'
-  },
-  {
-    id: 'magnific',
-    name: 'Magnific AI',
-    desc: 'The most advanced AI upscaler and enhancer in the world.',
-    category: 'art-images',
-    pricing: 'PAID',
-    isPartner: false,
-    url: 'https://magnific.ai/?via=toools',
-    bannerType: 'magnific'
-  },
-  {
-    id: 'photoroom',
-    name: 'Photoroom',
-    desc: 'Create studio-quality product pictures in seconds.',
-    category: 'art-images',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.photoroom.com/?via=toools',
-    bannerType: 'photoroom'
-  },
-
-  // AI Copy & LLMs
-  {
-    id: 'claude',
-    name: 'Claude',
-    desc: 'The AI for problem solvers.',
-    category: 'copy-llm',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://claude.ai/?via=toools',
-    bannerType: 'claude'
-  },
-  {
-    id: 'chatgpt',
-    name: 'ChatGPT',
-    desc: 'Get answers, find inspiration and be more productive.',
-    category: 'copy-llm',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://chat.openai.com/?via=toools',
-    bannerType: 'chatgpt'
-  },
-  {
-    id: 'gemini',
-    name: 'Gemini (Nano Banana)',
-    desc: 'Unlock multimodal creativity for the next generation of visual apps.',
-    category: 'copy-llm',
-    pricing: 'FREE + PAID',
-    isPartner: false,
-    url: 'https://gemini.google.com/?via=toools',
-    bannerType: 'gemini'
-  },
-  {
-    id: 'perplexity',
-    name: 'Perplexity AI',
-    desc: 'Where knowledge begins. An interactive conversational answer engine.',
-    category: 'copy-llm',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.perplexity.ai/?via=toools',
-    bannerType: 'perplexity'
-  },
-  {
-    id: 'notion-ai',
-    name: 'Notion AI',
-    desc: 'Integrated AI assistant inside your workspace docs & notes.',
-    category: 'copy-llm',
-    pricing: 'PAID',
-    isPartner: false,
-    url: 'https://www.notion.so/product/ai?via=toools',
-    bannerType: 'notion'
-  },
-  {
-    id: 'jasper',
-    name: 'Jasper',
-    desc: 'AI copilot for enterprise marketing teams to produce on-brand content.',
-    category: 'copy-llm',
-    pricing: 'PAID',
-    isPartner: false,
-    url: 'https://www.jasper.ai/?via=toools',
-    bannerType: 'jasper'
-  },
-
-  // 3D & Motion AI
-  {
-    id: 'spline-ai',
-    name: 'Spline AI',
-    desc: 'Generate objects, animations, and textures using prompts.',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://spline.design/ai?via=toools',
-    bannerType: 'spline'
-  },
-  {
-    id: 'runway',
-    name: 'Runway',
-    desc: 'Advancing creativity with artificial intelligence (Gen-3 Alpha).',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://runwayml.com/?via=toools',
-    bannerType: 'runway'
-  },
-  {
-    id: 'luma-dream',
-    name: 'Luma Dream Machine',
-    desc: 'A next-generation video model for creating realistic shots.',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://lumalabs.ai/dream-machine?via=toools',
-    bannerType: 'luma'
-  },
-  {
-    id: 'pika',
-    name: 'Pika',
-    desc: 'An idea-to-video platform that sets your creativity in motion.',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://pika.art/?via=toools',
-    bannerType: 'pika'
-  },
-  {
-    id: 'meshy',
-    name: 'Meshy 3D',
-    desc: 'Create 3D models from text prompts and images with AI in minutes.',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://www.meshy.ai/?via=toools',
-    bannerType: 'meshy'
-  },
-  {
-    id: 'elevenlabs',
-    name: 'ElevenLabs',
-    desc: 'Generative AI voice generator and realistic text to speech.',
-    category: '3d-motion',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://elevenlabs.io/?via=toools',
-    bannerType: 'elevenlabs'
-  },
-
-  // Color & Brand AI
-  {
-    id: 'khroma',
-    name: 'Khroma',
-    desc: 'The AI color tool for designers to discover & save infinite palettes.',
-    category: 'color-brand',
-    pricing: 'FREE',
-    isPartner: false,
-    url: 'https://www.khroma.co/?via=toools',
-    bannerType: 'khroma'
-  },
-  {
-    id: 'huemint',
-    name: 'Huemint',
-    desc: 'AI color palette generator for graphic design, UI and illustrations.',
-    category: 'color-brand',
-    pricing: 'FREE',
-    isPartner: false,
-    url: 'https://huemint.com/?via=toools',
-    bannerType: 'huemint'
-  },
-  {
-    id: 'fontjoy',
-    name: 'Fontjoy',
-    desc: 'Generate font combinations using deep learning algorithms.',
-    category: 'color-brand',
-    pricing: 'FREE',
-    isPartner: false,
-    url: 'https://fontjoy.com/?via=toools',
-    bannerType: 'fontjoy'
-  },
-  {
-    id: 'looka',
-    name: 'Looka',
-    desc: 'Design a logo and build a brand identity you love with AI.',
-    category: 'color-brand',
-    pricing: 'FREE + PAID',
-    isPartner: false,
-    url: 'https://looka.com/?via=toools',
-    bannerType: 'looka'
-  },
-
-  // Design Systems & Workflow
-  {
-    id: 'musho',
-    name: 'Musho AI',
-    desc: 'Figma plugin that turns your prompts into beautiful web designs.',
-    category: 'workflow',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://musho.ai/?via=toools',
-    bannerType: 'musho'
-  },
-  {
-    id: 'visual-electric',
-    name: 'Visual Electric',
-    desc: 'An AI image generator designed specifically for creative artists.',
-    category: 'workflow',
-    pricing: 'FREEMIUM',
-    isPartner: false,
-    url: 'https://visualelectric.com/?via=toools',
-    bannerType: 'visualelectric'
   }
 ]
 
@@ -634,7 +228,6 @@ function AIToolLiveBanner({ tool }) {
 
 function FeaturedHeroBanner({ item }) {
   const [screenshotError, setScreenshotError] = useState(false)
-  const [logoError, setLogoError] = useState(false)
 
   const cleanUrl = useMemo(() => {
     try {
@@ -669,10 +262,6 @@ function FeaturedHeroBanner({ item }) {
     setCurrentScreenshot(primaryScreenshot)
     setScreenshotError(false)
   }, [primaryScreenshot])
-
-  const clearbitLogo = `https://logo.clearbit.com/${hostname}`
-  const googleFavicon = `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`
-  const logoSrc = item.logoUrl || preset?.logoUrl || (!logoError ? clearbitLogo : googleFavicon)
 
   return (
     <div className="relative h-44 sm:h-52 w-full rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 mb-3 sm:mb-4 border border-gray-100 flex items-center justify-center group/hero">
@@ -715,6 +304,8 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 12 // 3 rows on lg screens (4 columns)
   const [dbLinks, setDbLinks] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [fetchError, setFetchError] = useState('')
   const [favorites, setFavorites] = useState(() => {
     try {
       const saved = localStorage.getItem('nexio_ai_favorites')
@@ -724,18 +315,24 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
     }
   })
 
-  // Fetch live bookmarks from backend
+  // Fetch live AI tools from backend only (no hardcoded fallback)
   const fetchDbLinks = async () => {
+    setIsLoading(true)
+    setFetchError('')
     try {
       const res = await fetch(`${API_BASE_URL}/api/ai-tools`)
       if (res.ok) {
         const data = await res.json()
-        if (Array.isArray(data)) {
-          setDbLinks(data)
-        }
+        setDbLinks(Array.isArray(data) ? data : [])
+      } else {
+        setDbLinks([])
+        setFetchError('Could not load AI tools from backend.')
       }
-    } catch (err) {
-      console.error('Failed to fetch live AI tools:', err)
+    } catch {
+      setDbLinks([])
+      setFetchError('Unable to connect to backend server.')
+    } finally {
+      setIsLoading(false)
     }
   }
 
@@ -759,14 +356,14 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
       const next = { ...prev, [id]: !prev[id] }
       try {
         localStorage.setItem('nexio_ai_favorites', JSON.stringify(next))
-      } catch { }
+      } catch { /* ignore storage write error */ }
       return next
     })
   }
 
-  // The AI Tools page is backed by the API collection or fallback directory.
+  // Backed strictly by live API collection
   const combinedTools = useMemo(() => {
-    const list = dbLinks && dbLinks.length > 0 ? dbLinks : AI_TOOLS_DIRECTORY
+    const list = Array.isArray(dbLinks) ? dbLinks : []
     return list.map(tool => ({
       ...tool,
       category: tool.category || 'ui-web', // Default category if not present
@@ -868,7 +465,7 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
                             try {
                               const host = new URL(item.url).hostname;
                               e.currentTarget.src = `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
-                            } catch {}
+                            } catch { /* ignore invalid URL */ }
                           }}
                         />
                       </div>
@@ -936,13 +533,13 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
                   <button
                     key={p.id}
                     onClick={() => setSelectedPricing(p.id)}
-                    className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-[11.5px] font-semibold tracking-wide transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1 rounded-full tracking-wide transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-white text-gray-950 shadow-xs scale-[1.02]'
+                        ? 'bg-white text-gray-950 shadow-xs'
                         : 'text-gray-500 hover:text-gray-800'
                     }`}
                   >
-                    {p.label}
+                    <span className="text-[11px] sm:text-xs font-medium">{p.label}</span>
                   </button>
                 )
               })}
@@ -1001,7 +598,30 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
             </span>
           </div>
 
-          {filteredTools.length === 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-4 border border-gray-100 animate-pulse">
+                  <div className="h-32 sm:h-[142px] w-full rounded-[16px] sm:rounded-[20px] bg-gray-200 mb-3 sm:mb-4" />
+                  <div className="h-4 bg-gray-200 rounded w-2/3 mb-2" />
+                  <div className="h-3 bg-gray-100 rounded w-full mb-1" />
+                  <div className="h-3 bg-gray-100 rounded w-4/5" />
+                </div>
+              ))}
+            </div>
+          ) : fetchError ? (
+            <div className="bg-white rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center border border-red-100 shadow-xs">
+              <img src="/assets/empty/no-results.svg" alt="Backend offline" className="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-4" />
+              <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-1">Backend Not Connected</h3>
+              <p className="text-xs sm:text-sm text-gray-500">{fetchError}</p>
+              <button
+                onClick={fetchDbLinks}
+                className="mt-4 px-4 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition-all cursor-pointer"
+              >
+                Retry Connection
+              </button>
+            </div>
+          ) : filteredTools.length === 0 ? (
             <div className="bg-white rounded-2xl sm:rounded-3xl p-8 sm:p-12 text-center border border-gray-100 shadow-xs">
               <img src="/assets/empty/no-results.svg" alt="No tools found" className="w-32 h-32 sm:w-40 sm:h-40 mx-auto mb-4" />
               <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-1">No AI tools found</h3>
@@ -1072,9 +692,6 @@ export default function AIToolsPage({ onBackToHome, onNavigateToDesign, onNaviga
             </>
           )}
         </section>
-
-        {/* Weekly Newsletter Dispatch */}
-        <NewsletterSection />
 
       </main>
 

@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutGrid,
-  Sparkles,
   Bot,
   Lightbulb,
   Archive,
@@ -12,7 +11,8 @@ import {
   PenTool,
   Bookmark,
   Zap,
-  Scissors
+  Scissors,
+  Layers
 } from 'lucide-react';
 import { analyzeLinkUrl } from '../utils/urlAnalyzer';
 import './SaveLinkModal.css';
@@ -44,7 +44,8 @@ const CATEGORIES = [
   { id: 'Saved', label: 'Saved', icon: Bookmark },
   { id: 'Quick Assets', label: 'Quick Assets', icon: Zap },
   { id: 'UI/UX', label: 'UI/UX', icon: LayoutGrid },
-  { id: 'AI Image & Video', label: 'AI Image & Video', icon: Sparkles },
+  { id: 'UI Components', label: 'UI Components', icon: Layers },
+  { id: 'AI Image & Video', label: 'AI Image & Video', icon: null },
   { id: 'AI Tools', label: 'AI Tools', icon: Bot },
   { id: 'Inspiration', label: 'Inspiration', icon: Lightbulb },
   { id: 'Other', label: 'Other', icon: Archive },
@@ -205,7 +206,7 @@ export default function SaveLinkModal({ isOpen, onClose, onSave, saveError, onCl
         <div className="save-modal-header">
           <div className="save-modal-badge">
             <span className="badge-sparkle">✦</span>
-            <span>NEW BOOKMARK</span>
+            <span>SAVE THE LINK</span>
           </div>
           <button
             type="button"
@@ -339,6 +340,7 @@ export default function SaveLinkModal({ isOpen, onClose, onSave, saveError, onCl
                     onChange={(e) => toggleMultiSelectMode(e.target.checked)}
                   />
                   <span className="checkbox-custom-box"></span>
+                  <span className="multi-select-label">Multi</span>
                 </label>
               </div>
             </div>
@@ -354,9 +356,11 @@ export default function SaveLinkModal({ isOpen, onClose, onSave, saveError, onCl
                     className={`category-chip ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleCategoryClick(cat.id)}
                   >
-                    <span className="chip-icon">
-                      <IconComponent size={15} />
-                    </span>
+                    {IconComponent && (
+                      <span className="chip-icon">
+                        <IconComponent size={15} />
+                      </span>
+                    )}
                     <span className="chip-label">{cat.label}</span>
                     {isSelected && isMultiSelectMode && <span className="chip-check-mark">✓</span>}
                   </button>

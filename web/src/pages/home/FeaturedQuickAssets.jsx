@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { API_URL } from '../config/api'
+import { API_URL } from '../../config/api'
 
 function QuickAssetSkeleton() {
   return (
@@ -146,7 +146,7 @@ export default function FeaturedQuickAssets() {
       ) : assets.length === 0 ? (
         <div className="bg-white/80 rounded-3xl border border-gray-200/80 p-8 sm:p-12 text-center flex flex-col items-center justify-center shadow-2xs">
           <img
-            src="/assets/empty/no-messages.svg"
+            src="/assets/empty/no-results.svg"
             alt="No Quick Assets"
             style={{ width: '180px', height: '140px', objectFit: 'contain' }}
             className="mb-4"

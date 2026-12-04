@@ -1,6 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Header from '../components/Header'
-import NewsletterSection from '../components/NewsletterSection'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import { API_URL, API_EDITING_URL } from '../config/api'
@@ -16,8 +15,7 @@ import {
   Wand2,
   Palette,
   Mic,
-  Film,
-  Sparkles
+  Film
 } from 'lucide-react'
 
 // Category Filter Tabs
@@ -584,9 +582,6 @@ export default function EditingPage({
             </>
           )}
         </section>
-
-        {/* Newsletter Section */}
-        <NewsletterSection />
       </main>
 
       {/* Global Footer */}

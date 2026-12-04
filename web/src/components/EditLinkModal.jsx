@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   LayoutGrid,
-  Sparkles,
   Bot,
   Lightbulb,
   Archive,
@@ -13,10 +12,11 @@ import {
   Bookmark,
   Zap,
   Scissors,
+  Layers,
   Edit2,
   X
 } from 'lucide-react';
-import '../home/SaveLinkModal.css';
+import './SaveLinkModal.css';
 
 function GoogleIcon({ size = 18, className = '' }) {
   return (
@@ -45,7 +45,8 @@ export const CATEGORIES = [
   { id: 'Saved', label: 'Saved', icon: Bookmark },
   { id: 'Quick Assets', label: 'Quick Assets', icon: Zap },
   { id: 'UI/UX', label: 'UI/UX', icon: LayoutGrid },
-  { id: 'AI Image & Video', label: 'AI Image & Video', icon: Sparkles },
+  { id: 'UI Components', label: 'UI Components', icon: Layers },
+  { id: 'AI Image & Video', label: 'AI Image & Video', icon: null },
   { id: 'AI Tools', label: 'AI Tools', icon: Bot },
   { id: 'Inspiration', label: 'Inspiration', icon: Lightbulb },
   { id: 'Other', label: 'Other', icon: Archive },
@@ -294,9 +295,11 @@ export default function EditLinkModal({
                     className={`category-chip ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleCategoryClick(cat.id)}
                   >
-                    <span className="chip-icon">
-                      <IconComponent size={15} />
-                    </span>
+                    {IconComponent && (
+                      <span className="chip-icon">
+                        <IconComponent size={15} />
+                      </span>
+                    )}
                     <span className="chip-label">{cat.label}</span>
                     {isSelected && isMultiSelectMode && <span className="chip-check-mark">✓</span>}
                   </button>

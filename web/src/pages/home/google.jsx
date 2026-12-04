@@ -18,7 +18,7 @@ import {
   Heart,
   Globe
 } from 'lucide-react';
-import { API_URL } from '../config/api';
+import { API_URL } from '../../config/api';
 
 // Curated official Google Ecosystem presets
 const GOOGLE_PRESETS = [

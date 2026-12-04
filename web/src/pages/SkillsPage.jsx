@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import Header from '../components/Header'
-import NewsletterSection from '../components/NewsletterSection'
 import Footer from '../components/Footer'
 import {
   ArrowLeft,
@@ -633,9 +632,17 @@ export default function SkillsPage({
         </div>
       )}
 
-      {/* Newsletter & Footer */}
-      <NewsletterSection />
-      <Footer />
+      {/* Footer */}
+      <Footer
+        onNavigate={(target) => {
+          if (target === 'landing') onBackToHome?.()
+          else if (target === 'design') onNavigateToDesign?.()
+          else if (target === 'ai-tools') onNavigateToAITools?.()
+          else if (target === 'editing') onNavigateToEditing?.()
+          else if (target === 'app') onNavigateToDashboard?.()
+          else if (target === 'skills') window.scrollTo({ top: 0, behavior: 'smooth' })
+        }}
+      />
     </div>
   )
 }

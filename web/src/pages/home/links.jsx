@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import LottieAnimation from './LottieAnimation';
-import emptyAnimation from '../assets/svg/Man and robot with computers sitting together in workplace.json';
+import LottieAnimation from '../../components/LottieAnimation';
+import emptyAnimation from '../../assets/svg/Man and robot with computers sitting together in workplace.json';
 import {
   Layers,
   Palette,
@@ -22,10 +22,10 @@ import {
   Trash2,
   Scissors
 } from 'lucide-react';
-import { API_URL, authHeaders } from '../config/api';
-import EditLinkModal from '../components/EditLinkModal';
-import Pagination from '../components/Pagination';
-import DeleteConfirmModal from '../components/DeleteConfirmModal';
+import { API_URL, authHeaders } from '../../config/api';
+import EditLinkModal from '../../components/EditLinkModal';
+import Pagination from '../../components/Pagination';
+import DeleteConfirmModal from '../../components/DeleteConfirmModal';
 import './links.css';
 
 function GoogleIcon({ size = 18, className = '' }) {
@@ -397,6 +397,7 @@ export default function LinksSection({ savedLinks = [], onAddLink }) {
     { id: 'ai',               label: 'AI Tools',          icon: Bot,          categoryVal: 'AI Tools' },
     { id: 'saved',            label: 'Saved',             icon: Bookmark,     categoryVal: 'saved' },
     { id: 'ui/ux',            label: 'UI/UX',             icon: LayoutGrid,   categoryVal: 'UI/UX' },
+    { id: 'ui-components',    label: 'UI Components',     icon: Layers,       categoryVal: 'UI Components' },
     { id: 'ai-image-video',   label: 'AI Image & Video',  icon: Video,        categoryVal: 'AI Image & Video' },
     { id: 'inspiration',      label: 'Inspiration',       icon: Compass,      categoryVal: 'Inspiration' },
     { id: 'wallpaper',        label: 'Wallpaper',         icon: ImageIcon,    categoryVal: 'Wallpaper' },

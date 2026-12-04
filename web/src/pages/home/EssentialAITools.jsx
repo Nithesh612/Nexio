@@ -1,18 +1,57 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { ArrowLeft, ArrowRight, ChevronRight, Edit2, Trash2 } from 'lucide-react';
-import { API_BASE_URL, authHeaders } from '../config/api';
-import EditAIToolModal from '../components/EditAIToolModal';
-import DeleteConfirmModal from '../components/DeleteConfirmModal';
+import { API_BASE_URL, authHeaders } from '../../config/api';
+import EditAIToolModal from '../../components/EditAIToolModal';
+import DeleteConfirmModal from '../../components/DeleteConfirmModal';
+
+const LiveToolLogo = ({ tool }) => {
+  const [step, setStep] = useState(0);
+  const hostname = (() => {
+    try {
+      const u = tool.url.startsWith('http') ? tool.url : `https://${tool.url}`;
+      return new URL(u).hostname.replace(/^www\./, '');
+    } catch {
+      return '';
+    }
+  })();
+
+  if (!hostname || step >= 2) {
+    return <span className="font-extrabold text-xs text-gray-900">{tool.name?.charAt(0)}</span>;
+  }
+
+  const src =
+    step === 0
+      ? `https://logo.clearbit.com/${hostname}`
+      : `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+
+  return (
+    <img
+      src={src}
+      alt={`${tool.name} logo`}
+      className="w-6 h-6 rounded-full object-contain"
+      loading="lazy"
+      onError={() => setStep((s) => s + 1)}
+    />
+  );
+};
 
 const ToolBanner = ({ tool, renderGraphic }) => {
   const [screenshotError, setScreenshotError] = useState(false);
   const cleanUrl = tool.url.startsWith('http') ? tool.url : `https://${tool.url}`;
-  
-  const primaryScreenshot = tool.bannerUrl || `https://image.thum.io/get/width/600/crop/400/${cleanUrl}`;
+
+  const hasCustomBanner = tool.bannerUrl && !tool.bannerUrl.includes('unsplash.com');
+  const primaryScreenshot = hasCustomBanner
+    ? tool.bannerUrl
+    : `https://image.thum.io/get/width/600/crop/400/${cleanUrl}`;
   const secondaryScreenshot = `https://api.microlink.io?url=${encodeURIComponent(cleanUrl)}&screenshot=true&meta=false&embed=screenshot.url`;
   const tertiaryScreenshot = `https://s0.wp.com/mshots/v1/${encodeURIComponent(cleanUrl)}?w=600&h=380`;
-  
+
   const [currentScreenshot, setCurrentScreenshot] = useState(primaryScreenshot);
+
+  useEffect(() => {
+    setCurrentScreenshot(primaryScreenshot);
+    setScreenshotError(false);
+  }, [primaryScreenshot]);
 
   if (screenshotError) {
     return renderGraphic(tool);
@@ -48,6 +87,7 @@ export default function EssentialAITools({ onNavigateToDesign }) {
   const sliderRef = useRef(null);
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [toolToEdit, setToolToEdit] = useState(null);
   const [toolToDelete, setToolToDelete] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -138,13 +178,47 @@ export default function EssentialAITools({ onNavigateToDesign }) {
   };
 
   const scroll = (direction) => {
-    if (!sliderRef.current) return;
-    const scrollAmount = 300;
-    sliderRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth'
-    });
+    const el = sliderRef.current;
+    if (!el) return;
+    const card = el.firstElementChild;
+    const step = card ? card.offsetWidth + 20 : 320;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+
+    if (direction === 'right') {
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    } else {
+      if (el.scrollLeft <= 8) {
+        el.scrollTo({ left: maxScroll, behavior: 'smooth' });
+      } else {
+        el.scrollBy({ left: -step, behavior: 'smooth' });
+      }
+    }
   };
+
+  // Auto-advance Essential AI Tools carousel right-to-left (pauses on hover/touch)
+  useEffect(() => {
+    if (loading || tools.length <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      const el = sliderRef.current;
+      if (!el) return;
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 0) return;
+
+      if (el.scrollLeft >= maxScroll - 8) {
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+      } else {
+        const card = el.firstElementChild;
+        const step = card ? card.offsetWidth + 20 : 320;
+        el.scrollBy({ left: step, behavior: 'smooth' });
+      }
+    }, 3000);
+
+    return () => clearInterval(timer);
+  }, [loading, tools.length, isPaused]);
 
   const renderLogoBadge = (tool) => {
     switch (tool.bannerType) {
@@ -217,9 +291,7 @@ export default function EssentialAITools({ onNavigateToDesign }) {
         );
 
       default:
-        return (
-          <span className="font-extrabold text-xs text-gray-900">{tool.name?.charAt(0)}</span>
-        );
+        return <LiveToolLogo tool={tool} />;
     }
   };
 
@@ -449,25 +521,29 @@ export default function EssentialAITools({ onNavigateToDesign }) {
   };
 
   return (
-    <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-[1360px] mx-auto select-none" id="essential-ai-tools">
+    <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-[1360px] mx-auto" id="essential-ai-tools">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#111827] tracking-tight">
-          Essential AI Tools
+        <h2 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+          AI Tools
         </h2>
         
         <div className="flex items-center gap-4">
           <button 
             onClick={onNavigateToDesign}
-            className="group flex items-center gap-1 text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
+            className="group flex items-center gap-0.5 text-blue-600 hover:text-blue-700 transition-colors cursor-pointer"
           >
-            <span>More AI Tools</span>
-            <ChevronRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            <span className="text-[11px] sm:text-xs font-medium">More AI Tools</span>
+            <ChevronRight size={12} className="transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
       </div>
 
       <div
         ref={sliderRef}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onTouchStart={() => setIsPaused(true)}
+        onTouchEnd={() => setIsPaused(false)}
         className="flex gap-5 overflow-x-auto pb-4 pt-1 scroll-smooth snap-x snap-mandatory no-scrollbar scrollbar-none"
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >

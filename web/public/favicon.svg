@@ -1,44 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
   <defs>
-    <!-- Modern Deep Obsidian Background -->
-    <linearGradient id="nexioBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090d16" />
-      <stop offset="100%" stop-color="#18152e" />
+    <radialGradient id="nexioBgGlowTL" cx="15%" cy="15%" r="65%">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="100%" stop-color="#070814" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="nexioBgGlowBR" cx="85%" cy="85%" r="60%">
+      <stop offset="0%" stop-color="#4c0519" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#070814" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="nexioSquircleBorder" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5" stop-opacity="0.65" />
+      <stop offset="50%" stop-color="#9333ea" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#ec4899" stop-opacity="0.75" />
     </linearGradient>
-    
-    <!-- Ultra-Crisp Precision 'N' Stroke Gradient -->
-    <linearGradient id="nexioStroke" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff" />
-      <stop offset="45%" stop-color="#e0e7ff" />
-      <stop offset="100%" stop-color="#818cf8" />
+    <linearGradient id="nexioLegLeft" x1="14" y1="46" x2="29" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4338ca" />
+      <stop offset="55%" stop-color="#6366f1" />
+      <stop offset="100%" stop-color="#9333ea" />
     </linearGradient>
-
-    <!-- Glowing Accent Sparkle -->
-    <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fb7185" />
-      <stop offset="100%" stop-color="#e11d48" />
+    <linearGradient id="nexioMidDiag" x1="22" y1="20" x2="41" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9333ea" />
+      <stop offset="55%" stop-color="#a855f7" />
+      <stop offset="100%" stop-color="#d946ef" />
     </linearGradient>
-
-    <!-- Subtle Edge Glass Highlight -->
-    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="rgba(255, 255, 255, 0.3)" />
-      <stop offset="100%" stop-color="rgba(129, 140, 248, 0.4)" />
+    <linearGradient id="nexioLegRight" x1="37" y1="45" x2="53" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d946ef" />
+      <stop offset="50%" stop-color="#ec4899" />
+      <stop offset="100%" stop-color="#f43f5e" />
     </linearGradient>
   </defs>
-
-  <!-- Rounded App Icon Squircle Base -->
-  <rect width="32" height="32" rx="8.5" fill="url(#nexioBg)" />
-  <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="7.75" stroke="url(#borderGrad)" stroke-width="1.2" />
-
-  <!-- Iconic Precision Nexio 'N' Monogram -->
-  <path
-    d="M9.5 22.5V9.5L22.5 22.5V9.5"
-    stroke="url(#nexioStroke)"
-    stroke-width="2.75"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-
-  <!-- Top-Right Accent Star Point -->
-  <circle cx="23" cy="9" r="1.5" fill="url(#sparkGrad)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#070814" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#nexioBgGlowTL)" />
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#nexioBgGlowBR)" />
+  <rect x="2.6" y="2.6" width="58.8" height="58.8" rx="15.4" stroke="url(#nexioSquircleBorder)" stroke-width="1.2" />
+  <path d="M13 45.5C12.2 45.5 11.7 44.7 12.1 44L20.5 26C22.3 22.1 25.1 20.5 27.6 20.5C29.8 20.5 31.2 21.8 31.8 23.6L25.5 34.5L21 44C20.5 45 19.6 45.5 18.5 45.5H13Z" fill="url(#nexioLegLeft)" />
+  <path d="M36.8 42.5C38.4 45.6 42.8 45.8 44.8 42.2L53.8 23.5C54.2 22.7 53.6 21.8 52.7 21.8H46.8C45.7 21.8 44.7 22.4 44.2 23.4L36.2 38.8L36.8 42.5Z" fill="url(#nexioLegRight)" />
+  <path d="M20.5 26C22.4 22 25.2 20.5 27.8 20.5C30.2 20.5 32.1 22 33.4 24.8L41.8 41.2C42.9 43.4 41.4 45.5 39.2 45.5C37.4 45.5 36.1 44.5 35.1 42.6L26.2 26.2C25.3 24.6 23.2 24.4 21.6 25.8L20.5 26Z" fill="url(#nexioMidDiag)" />
+  <path d="M21.2 26.2C22.7 24.5 25 24.6 26.2 26.5L27.8 29.4L24.2 32.2L21.2 26.2Z" fill="#311068" opacity="0.35" />
+  <path d="M36.2 38.8L39.8 44.2C41 44.9 42.6 44.3 43.4 42.9L38.6 34.4L36.2 38.8Z" fill="#9d174d" opacity="0.35" />
+  <path d="M49.5 7.8Q49.8 12.2 54.2 12.5Q49.8 12.8 49.5 17.2Q49.2 12.8 44.8 12.5Q49.2 12.2 49.5 7.8Z" fill="#ffffff" />
 </svg>

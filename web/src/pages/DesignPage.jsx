@@ -1,6 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react'
 import Header from '../components/Header'
-import NewsletterSection from '../components/NewsletterSection'
 import Footer from '../components/Footer'
 import Pagination from '../components/Pagination'
 import {
@@ -54,6 +53,7 @@ const CATEGORIES = [
   { id: 'ai', name: 'AI Tools', icon: Bot, categoryVal: 'AI Tools' },
   { id: 'saved', name: 'Saved', icon: Bookmark, categoryVal: 'saved' },
   { id: 'ui/ux', name: 'UI/UX', icon: Monitor, categoryVal: 'UI/UX' },
+  { id: 'ui-components', name: 'UI Components', icon: Layers, categoryVal: 'UI Components' },
   { id: 'ai-image-video', name: 'AI Image & Video', icon: Video, categoryVal: 'AI Image & Video' },
   { id: 'inspiration', name: 'Inspiration', icon: Flame, categoryVal: 'Inspiration' },
   { id: 'wallpaper', name: 'Wallpaper', icon: ImageIcon, categoryVal: 'Wallpaper' },
@@ -117,6 +117,14 @@ function matchCategory(link, catId, bookmarkedIds = null) {
         c === 'ui kit' || 
         c === 'design system' || 
         c === 'design systems'
+      )
+
+    case 'ui-components':
+      return allCatTags.some(c =>
+        c === 'ui components' ||
+        c === 'ui component' ||
+        c === 'components' ||
+        c === 'ui-components'
       )
 
     case 'ai-image-video':
@@ -473,186 +481,6 @@ function DesignResourceCard({ item, isBookmarked, onToggleBookmark }) {
   );
 }
 
-// Latest 16 Grid Resources (With Live Official Assets)
-const LATEST_RESOURCES = [
-  {
-    id: 'lr1',
-    title: 'Runway',
-    desc: 'Building AI systems to simulate the world, generation and video VFX.',
-    category: 'ai',
-    tag: 'Video AI',
-    badge: 'Popular',
-    pricing: 'Freemium',
-    url: 'https://runwayml.com/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6435236315d33e570b259f92_runway.svg'
-  },
-  {
-    id: 'lr2',
-    title: 'Bolt.new',
-    desc: 'Create, run, and deploy fullstack web apps directly by chatting with AI.',
-    category: 'ai',
-    tag: 'Vibe Coding',
-    badge: 'Hot',
-    pricing: 'Freemium',
-    url: 'https://bolt.new/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/698e25b6387c035197d89fba_bolt-vibe-coding-platform.svg'
-  },
-  {
-    id: 'lr3',
-    title: 'Lovable',
-    desc: 'Create real software and fullstack applications with AI prompt engineering.',
-    category: 'ai',
-    tag: 'AI Builder',
-    badge: 'Top Pick',
-    pricing: 'Freemium',
-    url: 'https://lovablelabs.pxf.io/4aoVMo',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/686524b3517396c273cd8dc7_lovable-vibe-coding-apps-websites.svg'
-  },
-  {
-    id: 'lr4',
-    title: 'Framer',
-    desc: 'Design and publish your dream website. Zero code, maximum interactive speed.',
-    category: 'uikits',
-    tag: 'Site Builder',
-    badge: 'Essential',
-    pricing: 'Freemium',
-    url: 'https://framer.link/toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/64db3cb22868255d11d72f28_framer.jpg'
-  },
-  {
-    id: 'lr5',
-    title: 'Uxcel',
-    desc: 'Learn UX design, Product Management & AI skills with interactive courses.',
-    category: 'systems',
-    tag: 'UX Training',
-    badge: 'Top Rated',
-    pricing: 'Paid',
-    url: 'https://uxcel.com?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/672c87800ab23c6f289dc7dd_uxcel-learn-ux-design-courses.svg'
-  },
-  {
-    id: 'lr6',
-    title: 'SaaSFrame',
-    desc: 'Create product interfaces faster than ever with this large UI & paywall library.',
-    category: 'uikits',
-    tag: 'UI Library',
-    badge: 'Curated',
-    pricing: 'Free + Paid',
-    url: 'https://www.saasframe.io/?aff=kzPjR',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/660c2871697203da0f1b8bef_saasframe-bw.gif'
-  },
-  {
-    id: 'lr7',
-    title: 'Lummi',
-    desc: 'Free stock photos powered by creative digital humans and AI everywhere.',
-    category: 'inspiration',
-    tag: 'Stock Photos',
-    badge: 'Free Pro',
-    pricing: 'Free + Paid',
-    url: 'https://www.lummi.ai/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/65f94febff5661997c384581_lummi.svg'
-  },
-  {
-    id: 'lr8',
-    title: 'Shape of AI',
-    desc: 'Exploring how user experience and design paradigms evolve with AI.',
-    category: 'ai',
-    tag: 'UX Archive',
-    badge: 'Free',
-    pricing: 'Free',
-    url: 'https://www.shapeof.ai/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6741ee93dee4595f114bb091_shapeofai.jpg'
-  },
-  {
-    id: 'lr9',
-    title: 'Design Spells',
-    desc: 'Design details, spring transitions, and micro-interactions that feel like magic.',
-    category: 'inspiration',
-    tag: 'Micro UX',
-    badge: 'Loved',
-    pricing: 'Free',
-    url: 'https://www.designspells.com/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/64d1fe87154f466480d9d767_design-spells.svg'
-  },
-  {
-    id: 'lr10',
-    title: 'Mobbin',
-    desc: 'Save hours of UI & UX research with a library of 600,000+ searchable screens.',
-    category: 'inspiration',
-    tag: 'Mobile Flow',
-    badge: 'Essential',
-    pricing: 'Free + Paid',
-    url: 'https://mobbin.com/?via=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/636e1c6def41c92663fe8ea1_mobbin.svg'
-  },
-  {
-    id: 'lr11',
-    title: 'Laws of UX',
-    desc: 'A collection of best practices and psychological rules for UI/UX designers.',
-    category: 'systems',
-    tag: 'Psychology',
-    badge: 'Official',
-    pricing: 'Free',
-    url: 'https://lawsofux.com/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6018765000c4c25e817e53b5_laws-of-ux.gif'
-  },
-  {
-    id: 'lr12',
-    title: 'Design Principles',
-    desc: 'An open-source collection of design principles and design systems.',
-    category: 'systems',
-    tag: 'Design System',
-    badge: 'Open Source',
-    pricing: 'Free',
-    url: 'https://principles.design/?ref=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/5f84bc7b415f1148a28de880_design-principles.svg'
-  },
-  {
-    id: 'lr13',
-    title: 'Kittl',
-    desc: 'AI design platform for graphics, vector logos, and custom typography.',
-    category: 'ai',
-    tag: 'Graphic AI',
-    badge: 'Trending',
-    pricing: 'Freemium',
-    url: 'https://kittl.pxf.io/4GJg09',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/678d35e407aa363b4cd95071_kittl-ai-tools.svg'
-  },
-  {
-    id: 'lr14',
-    title: 'Gamma',
-    desc: 'Effortless AI design for interactive presentations, documents, and websites.',
-    category: 'ai',
-    tag: 'Presentations',
-    badge: 'Popular',
-    pricing: 'Freemium',
-    url: 'https://try.gamma.app/via-toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/6914625bd3afc65128282d67_gamma-ai-presentations.svg'
-  },
-  {
-    id: 'lr15',
-    title: 'OpenArt',
-    desc: 'Turns imagination into visual art and character storyboards with precision.',
-    category: 'ai',
-    tag: 'Art Editor',
-    badge: 'Updated',
-    pricing: 'Free Trial',
-    url: 'https://openart.ai/home/?via=toools',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/69345f6c0dd086d5fb823708_openart-ai-art-generator-and-editor.svg'
-  },
-  {
-    id: 'lr16',
-    title: 'Descript',
-    desc: 'An AI-powered, fully featured, end-to-end video and podcast editor.',
-    category: 'ai',
-    tag: 'Video Editor',
-    badge: 'Top Pick',
-    pricing: 'Freemium',
-    url: 'https://get.descript.com/os9eucsjt4dv',
-    imgUrl: 'https://cdn.prod.website-files.com/5ce10a4d0b5f0b560c22e756/69a4a86e9708efc279d9f06c_descript-ai-video-editor.svg'
-  }
-]
-
 // Essential AI Tools (Dark Banner Grid with Live SVG / WebP Assets)
 const AI_TOOLS = [
   {
@@ -767,20 +595,26 @@ export default function DesignPage({ onBack, onNavigateToAITools, onNavigateToSk
   const [currentPage, setCurrentPage] = useState(1)
   const [dbLinks, setDbLinks] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [fetchError, setFetchError] = useState('')
   const resourcesPerPage = 12
 
-  // Fetch live links directly from MongoDB Database
+  // Fetch live links directly from MongoDB Database (no hardcoded fallback)
   const fetchLiveLinks = async () => {
     try {
       setIsLoading(true)
+      setFetchError('')
       const res = await fetch(API_URL)
-      if (!res.ok) return
-      const data = await res.json()
-      if (Array.isArray(data)) {
-        setDbLinks(data)
+      if (!res.ok) {
+        setDbLinks([])
+        setFetchError('Could not load design resources from backend.')
+        return
       }
+      const data = await res.json()
+      setDbLinks(Array.isArray(data) ? data : [])
     } catch (err) {
       console.error('Failed to fetch links for Design page:', err)
+      setDbLinks([])
+      setFetchError('Unable to connect to backend server.')
     } finally {
       setIsLoading(false)
     }
@@ -803,7 +637,7 @@ export default function DesignPage({ onBack, onNavigateToAITools, onNavigateToSk
   // Calculate real-time live counts per category from MongoDB
   const categoryCounts = useMemo(() => {
     const counts = {}
-    const activeList = dbLinks.length > 0 ? dbLinks : LATEST_RESOURCES
+    const activeList = Array.isArray(dbLinks) ? dbLinks : []
 
     counts['all'] = activeList.length
 
@@ -816,9 +650,9 @@ export default function DesignPage({ onBack, onNavigateToAITools, onNavigateToSk
     return counts
   }, [dbLinks, bookmarkedIds])
 
-  // Combine live DB links with curated design resources
+  // Backed strictly by live DB links
   const allResources = useMemo(() => {
-    if (dbLinks.length === 0) return LATEST_RESOURCES
+    if (!Array.isArray(dbLinks) || dbLinks.length === 0) return []
 
     const mappedDb = dbLinks.map((item, idx) => {
       const hostname = (() => {
@@ -1042,12 +876,37 @@ export default function DesignPage({ onBack, onNavigateToAITools, onNavigateToSk
             </div>
           </div>
 
-          {filteredResources.length === 0 ? (
+          {isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div key={idx} className="bg-white rounded-2xl p-4 border border-gray-200/80 animate-pulse">
+                  <div className="h-36 w-full rounded-xl bg-gray-200 mb-3" />
+                  <div className="h-4 bg-gray-200 rounded w-2/3 mb-2" />
+                  <div className="h-3 bg-gray-100 rounded w-full mb-1" />
+                  <div className="h-3 bg-gray-100 rounded w-4/5" />
+                </div>
+              ))}
+            </div>
+          ) : fetchError ? (
+            <div className="bg-white rounded-2xl p-12 text-center border border-red-100">
+              <img src="/assets/empty/no-results.svg" alt="Backend offline" className="w-36 h-36 mx-auto mb-3 object-contain" />
+              <p className="text-gray-900 font-bold text-base mb-1">Backend Not Connected</p>
+              <p className="text-gray-500 text-xs mb-4">{fetchError}</p>
+              <button
+                onClick={fetchLiveLinks}
+                className="px-4 py-2 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-gray-800 transition-all cursor-pointer"
+              >
+                Retry Connection
+              </button>
+            </div>
+          ) : filteredResources.length === 0 ? (
             <div className="bg-white rounded-2xl p-12 text-center border border-gray-200">
-              <p className="text-gray-500 font-medium text-sm">No resources found matching your search.</p>
+              <img src="/assets/empty/no-results.svg" alt="No design resources found" className="w-36 h-36 mx-auto mb-3 object-contain" />
+              <p className="text-gray-800 font-bold text-sm mb-1">No design resources found</p>
+              <p className="text-gray-500 text-xs">Try adjusting your search or reset filters.</p>
               <button
                 onClick={() => { setSelectedCategory('all'); setSearchQuery('') }}
-                className="mt-3 text-xs font-bold text-indigo-600 hover:underline"
+                className="mt-3 text-xs font-bold text-indigo-600 hover:underline cursor-pointer"
               >
                 Reset all filters
               </button>
@@ -1163,9 +1022,6 @@ export default function DesignPage({ onBack, onNavigateToAITools, onNavigateToSk
             ))}
           </div>
         </div>
-
-        {/* SECTION 9: NEWSLETTER DISPATCH */}
-        <NewsletterSection />
 
       </div>
 
