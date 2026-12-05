@@ -722,7 +722,7 @@ export default function GoogleSection({ savedLinks = [], onAddLink }) {
           <span>Google Ecosystem & Intelligence</span>
         </div>
 
-        <h2 style={{
+        <h2 className="font-editorial" style={{
           fontSize: 'clamp(1.8rem, 3.5vw, 2.6rem)',
           fontWeight: 800,
           letterSpacing: '-0.04em',

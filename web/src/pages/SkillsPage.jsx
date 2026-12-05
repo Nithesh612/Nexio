@@ -23,7 +23,7 @@ import {
   Eye,
   SlidersHorizontal
 } from 'lucide-react'
-import { API_BASE_URL, API_SKILLS_URL } from '../config/api'
+import { API_BASE_URL, API_SKILLS_URL, API_URL } from '../config/api'
 
 // Fallback catalog in case backend is offline or starting up
 const FALLBACK_SKILLS = [
@@ -246,13 +246,7 @@ const FALLBACK_SKILLS = [
 ]
 
 const CATEGORIES = [
-  'All',
-  'Design Intelligence',
-  'Animation & Motion',
-  'Video & Media',
-  'Engineering & QA',
-  'Modern Platform',
-  'Portfolio & Brand'
+  'All'
 ]
 
 export default function SkillsPage({
@@ -266,12 +260,14 @@ export default function SkillsPage({
   onLogin,
   onLogout
 }) {
-  const [skills, setSkills] = useState(FALLBACK_SKILLS)
+  const [skills, setSkills] = useState([])
   const [activeCategory, setActiveCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [copiedId, setCopiedId] = useState(null)
   const [selectedSkill, setSelectedSkill] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [currentPage, setCurrentPage] = useState(1)
+  const ITEMS_PER_PAGE = 9
 
   // Fetch live skills from API
   useEffect(() => {
@@ -279,15 +275,38 @@ export default function SkillsPage({
     const fetchSkills = async () => {
       try {
         setLoading(true)
-        const res = await fetch(API_SKILLS_URL || `${API_BASE_URL}/skills`)
-        if (res.ok) {
-          const data = await res.json()
-          if (isMounted && Array.isArray(data) && data.length > 0) {
-            setSkills(data)
-          }
+        const linksRes = await fetch(API_URL)
+
+        let savedSkillLinks = []
+        if (linksRes.ok) {
+          const linksData = await linksRes.json()
+          const list = Array.isArray(linksData) ? linksData : (linksData?.links || linksData?.data || [])
+          savedSkillLinks = list
+            .filter(item => {
+              const cat = (item.category || item.type || '').toLowerCase()
+              return cat.includes('skill')
+            })
+            .map(item => ({
+              id: item._id || item.id || item.url,
+              name: item.title || item.name || 'Saved Skill',
+              category: 'Saved Skills',
+              badge: 'Saved',
+              author: 'Workspace',
+              folder: 'Saved / Skill',
+              description: item.description || item.desc || item.url || '',
+              command: item.url || '',
+              url: item.url || '',
+              tags: Array.isArray(item.tags) && item.tags.length > 0 ? item.tags : ['Skill'],
+              features: [],
+              isSavedLink: true
+            }))
+        }
+
+        if (isMounted) {
+          setSkills(savedSkillLinks)
         }
       } catch (err) {
-        console.warn('API skills endpoint offline, using local catalog.', err)
+        console.warn('API skills endpoint offline.', err)
       } finally {
         if (isMounted) setLoading(false)
       }
@@ -315,6 +334,16 @@ export default function SkillsPage({
     })
   }, [skills, activeCategory, searchQuery])
 
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [activeCategory, searchQuery])
+
+  const totalPages = Math.max(1, Math.ceil(filteredSkills.length / ITEMS_PER_PAGE))
+  const paginatedSkills = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE
+    return filteredSkills.slice(start, start + ITEMS_PER_PAGE)
+  }, [filteredSkills, currentPage])
+
   return (
     <div className="min-h-screen bg-[#f7f7f4] text-[#0f172a] font-sans flex flex-col">
       {/* Top Header */}
@@ -333,80 +362,39 @@ export default function SkillsPage({
         onLogout={onLogout}
       />
 
-      {/* Hero Banner (Unslopped) */}
-      <section className="relative w-full bg-[#0a0f1d] text-white py-16 px-6 overflow-hidden">
-        {/* Subtle Ambient Light Wash */}
-        <div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[280px] pointer-events-none rounded-full"
-          style={{
-            background: 'radial-gradient(ellipse at 50% 20%, rgba(99, 102, 241, 0.15) 0%, rgba(15, 23, 42, 0) 70%)',
-            filter: 'blur(50px)',
-          }}
-        />
-
-        <div className="max-w-6xl mx-auto relative z-10 flex flex-col items-center text-center">
-          {/* Back button */}
-          <div className="w-full flex items-center justify-start mb-6">
-            <button
-              onClick={onBackToHome}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-xs font-medium transition-all"
-            >
-              <ArrowLeft size={14} />
-              <span>Back to Hub</span>
-            </button>
-          </div>
-
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700/60 text-[11px] font-semibold tracking-wide text-indigo-300 uppercase mb-4">
-            <Sparkles size={12} className="text-indigo-400" />
+      {/* Hero Section */}
+      <section className="w-full bg-[#f7f7f4] border-b border-slate-200/70 pt-12 pb-10 px-6">
+        <div className="max-w-4xl mx-auto flex flex-col items-center text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/80 text-[11px] font-semibold tracking-wide text-slate-600 uppercase mb-4 shadow-2xs">
+            <Sparkles size={12} className="text-indigo-500" />
             <span>Workspace Capabilities</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+          <h1 className="font-editorial text-4xl sm:text-6xl font-bold tracking-tight text-slate-900 mb-3">
             Agent Skills & Intelligence
           </h1>
-          <p className="max-w-2xl text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
-            Extend your coding agents with GSAP animation engines, UI/UX Pro Max design intelligence,
-            unslop design sanitizers, and automated video generation.
+          <p className="max-w-xl text-slate-500 text-sm sm:text-base leading-relaxed mb-7">
+            Your saved agent skills, repositories, and workflow capabilities in one clean workspace.
           </p>
 
           {/* Search bar */}
           <div className="w-full max-w-xl relative">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by skill name, framework, or capability (e.g. GSAP, video, unslop)..."
-              className="w-full pl-11 pr-10 py-3 rounded-full bg-slate-900/90 border border-slate-700/70 text-white placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400/50 transition-all shadow-inner"
+              placeholder="Search saved skills by name, tag, or description..."
+              className="w-full pl-11 pr-10 py-3 rounded-full bg-white border border-slate-200/90 text-slate-900 placeholder-slate-400 text-xs sm:text-sm focus:outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/5 transition-all shadow-xs"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
               >
                 <X size={16} />
               </button>
             )}
-          </div>
-
-          {/* Quick Metrics */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 w-full max-w-4xl text-left">
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="text-xs text-slate-400 font-medium">Installed Skills</div>
-              <div className="text-xl font-bold text-white mt-0.5">{skills.length} Engines</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="text-xs text-slate-400 font-medium">Design Rules</div>
-              <div className="text-xl font-bold text-indigo-400 mt-0.5">194 Rules</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="text-xs text-slate-400 font-medium">Production Sites</div>
-              <div className="text-xl font-bold text-emerald-400 mt-0.5">2,320 Sites</div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-              <div className="text-xs text-slate-400 font-medium">Motion Engine</div>
-              <div className="text-xl font-bold text-amber-400 mt-0.5">GSAP 3.15</div>
-            </div>
           </div>
         </div>
       </section>
@@ -454,8 +442,9 @@ export default function SkillsPage({
             </button>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSkills.map((skill) => (
+            {paginatedSkills.map((skill) => (
               <div
                 key={skill.id}
                 className="flex flex-col justify-between bg-white border border-slate-200/80 hover:border-slate-300 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all group"
@@ -534,17 +523,53 @@ export default function SkillsPage({
                       <Info size={13} />
                       <span>Details & Docs</span>
                     </button>
-                    <button
-                      onClick={() => handleCopy(skill.id, skill.command)}
-                      className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all"
+                    <a
+                      href={skill.url || skill.command || '#'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all"
                     >
-                      {copiedId === skill.id ? <span>Copied!</span> : <span>Install</span>}
-                    </button>
+                      <span>Open</span>
+                      <ExternalLink size={12} />
+                    </a>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+
+          {totalPages > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-2">
+              <button
+                onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                disabled={currentPage === 1}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                Previous
+              </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map(page => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-all ${
+                    currentPage === page
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {page}
+                </button>
+              ))}
+              <button
+                onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                disabled={currentPage === totalPages}
+                className="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              >
+                Next
+              </button>
+            </div>
+          )}
+          </>
         )}
       </main>
 

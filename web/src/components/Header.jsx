@@ -230,7 +230,7 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
             <>
               {onAddLink && (
                 <button
-                  className="v-add-link-btn cursor-pointer"
+                  className="v-add-link-btn cursor-pointer whitespace-nowrap shrink-0"
                   type="button"
                   onClick={onAddLink}
                 >
@@ -240,7 +240,7 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
               )}
 
               <button
-                className="v-primary-cta cursor-pointer"
+                className="v-primary-cta cursor-pointer whitespace-nowrap shrink-0"
                 type="button"
                 onClick={() => {
                   if (onNavigate) onNavigate('app')

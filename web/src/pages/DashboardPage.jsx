@@ -1752,6 +1752,7 @@ function addDeletedQuickAsset(id, url) {
 }
 
 export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateToEditing }) {
+  const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const sidebarNavRef = useRef(null)
@@ -2931,7 +2932,84 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
                 )}
               </div>
 
-              <div className="mini-avatar" title="Nexio Workspace">N</div>
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className="mini-avatar"
+                  title="Nexio Workspace"
+                  onClick={() => setIsProfileOpen((prev) => !prev)}
+                  style={{ cursor: 'pointer', border: 'none' }}
+                >
+                  N
+                </button>
+                {isProfileOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 8px)',
+                      right: 0,
+                      width: '200px',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '14px',
+                      boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.12)',
+                      padding: '8px',
+                      zIndex: 60,
+                    }}
+                  >
+                    <div style={{ padding: '8px 10px', borderBottom: '1px solid #f1f5f9', marginBottom: '6px' }}>
+                      <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0f172a' }}>Nexio Workspace</div>
+                      <div style={{ fontSize: '0.72rem', color: '#64748b' }}>Admin Account</div>
+                    </div>
+                    {onBack && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsProfileOpen(false)
+                          onBack()
+                        }}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          background: 'transparent',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          color: '#334155',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Back to Home
+                      </button>
+                    )}
+                    {onLogout && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsProfileOpen(false)
+                          onLogout()
+                        }}
+                        style={{
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '8px 10px',
+                          borderRadius: '8px',
+                          border: 'none',
+                          background: 'transparent',
+                          fontSize: '0.8rem',
+                          fontWeight: 600,
+                          color: '#dc2626',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        Logout
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </header>
 

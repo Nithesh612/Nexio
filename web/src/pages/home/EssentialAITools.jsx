@@ -523,7 +523,7 @@ export default function EssentialAITools({ onNavigateToDesign }) {
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 max-w-[1360px] mx-auto" id="essential-ai-tools">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg sm:text-xl font-bold text-[#111827] tracking-tight">
+        <h2 className="font-editorial text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
           AI Tools
         </h2>
         

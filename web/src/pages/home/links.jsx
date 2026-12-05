@@ -592,7 +592,7 @@ export default function LinksSection({ savedLinks = [], onAddLink }) {
         {/* Right Content Area */}
         <div className="links-content">
           <div className="links-header">
-            <h2>{meta.title}</h2>
+            <h2 className="font-editorial" style={{ fontSize: '1.85rem', fontWeight: 700 }}>{meta.title}</h2>
             <p>{meta.description}</p>
           </div>
 

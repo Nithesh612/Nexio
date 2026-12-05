@@ -12,7 +12,8 @@ import {
   Bookmark,
   Zap,
   Scissors,
-  Layers
+  Layers,
+  Award
 } from 'lucide-react';
 import { analyzeLinkUrl } from '../utils/urlAnalyzer';
 import './SaveLinkModal.css';
@@ -54,6 +55,7 @@ const CATEGORIES = [
   { id: 'Host', label: 'Host', icon: Server },
   { id: 'Editing', label: 'Editing', icon: Scissors },
   { id: 'Google', label: 'Google', icon: GoogleIcon },
+  { id: 'Skill', label: 'Skill', icon: Award },
 ];
 
 function getFavicon(url) {
@@ -223,7 +225,7 @@ export default function SaveLinkModal({ isOpen, onClose, onSave, saveError, onCl
 
         <div className="save-modal-headings">
           <h2 id="save-modal-title">Save a useful link</h2>
-          <p>Add tools, articles, or color & design resources to your central hub.</p>
+
         </div>
 
         <form onSubmit={handleSubmit} className="save-modal-form">

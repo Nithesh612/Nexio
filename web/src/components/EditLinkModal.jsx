@@ -13,6 +13,7 @@ import {
   Zap,
   Scissors,
   Layers,
+  Award,
   Edit2,
   X
 } from 'lucide-react';
@@ -55,6 +56,7 @@ export const CATEGORIES = [
   { id: 'Host', label: 'Host', icon: Server },
   { id: 'Editing', label: 'Editing', icon: Scissors },
   { id: 'Google', label: 'Google', icon: GoogleIcon },
+  { id: 'Skill', label: 'Skill', icon: Award },
 ];
 
 export default function EditLinkModal({
@@ -169,13 +171,10 @@ export default function EditLinkModal({
 
   return (
     <div className="save-modal-backdrop" onClick={() => !isSubmitting && onClose()} role="presentation">
-      <div className="save-modal-card" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
+      <div className="save-modal-card" style={{ maxWidth: '500px', maxHeight: '88vh', overflowY: 'auto', padding: '16px 20px' }} onClick={(e) => e.stopPropagation()}>
         {/* Header */}
-        <div className="save-modal-header">
-          <div className="save-modal-badge" style={{ backgroundColor: '#eff6ff', color: '#1e40af', borderColor: '#bfdbfe' }}>
-            <Edit2 size={12} style={{ marginRight: '4px' }} />
-            <span>EDIT LINK</span>
-          </div>
+        <div className="save-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 700, color: '#0f172a' }}>Edit Bookmark</h2>
           <button
             type="button"
             className="save-modal-close-btn"
@@ -187,12 +186,7 @@ export default function EditLinkModal({
           </button>
         </div>
 
-        <div className="save-modal-headings">
-          <h2>Edit Bookmark</h2>
-          <p>Update title, URL, categories, and description for this resource.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="save-modal-form">
+        <form onSubmit={handleSubmit} className="save-modal-form" style={{ gap: '10px' }}>
           {/* Title Input */}
           <div className="modal-input-group">
             <label htmlFor="edit-title">

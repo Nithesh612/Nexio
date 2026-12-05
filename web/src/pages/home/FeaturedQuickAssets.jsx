@@ -132,7 +132,7 @@ export default function FeaturedQuickAssets() {
     <section id="featured-quick-assets" className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 mb-6">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">Quick Assets</h2>
+          <h2 className="font-editorial text-3xl font-bold text-gray-900 tracking-tight">Quick Assets</h2>
           <p className="text-xs sm:text-sm text-gray-500 mt-0.5">Lightweight utilities, plugins, and vector sets</p>
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function FeaturedQuickAssets() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
-          {assets.map((tool) => (
+          {assets.slice(0, 12).map((tool) => (
             <QuickAssetItem
               key={tool.id || tool._id || tool.url}
               tool={tool}
