@@ -181,11 +181,6 @@ export default function Home() {
       if (hash === '#ai-tools' || hash === '#ai' || hash === '#ai-design-tools') return 'ai-tools';
       if (hash === '#editing') return 'editing';
       if (hash === '#login') return 'login';
-      const saved = localStorage.getItem('nexio_current_view');
-      if (saved === 'app') return currentUser ? 'app' : 'login';
-      if (saved === 'design') return 'design';
-      if (saved === 'ai-tools') return 'ai-tools';
-      if (saved === 'editing') return 'editing';
     } catch {
       // fallback
     }
