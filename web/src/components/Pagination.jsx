@@ -25,8 +25,15 @@ export default function Pagination({
     }
 
     const pages = []
-    const leftLimit = Math.max(2, currentPage - 1)
-    const rightLimit = Math.min(totalPages - 1, currentPage + 1)
+    let leftLimit = Math.max(2, currentPage - 1)
+    let rightLimit = Math.min(totalPages - 1, currentPage + 1)
+
+    if (currentPage <= 2) {
+      rightLimit = Math.min(totalPages - 1, 3)
+    }
+    if (currentPage >= totalPages - 1) {
+      leftLimit = Math.max(2, totalPages - 2)
+    }
 
     pages.push(1)
 

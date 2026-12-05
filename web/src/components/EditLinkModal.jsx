@@ -152,7 +152,7 @@ export default function EditLinkModal({
 
     const cats = selectedCategories.length ? selectedCategories : ['Saved'];
     const categoryString = cats.join(', ');
-    const isQuick = cats.includes('Quick Assets') || cats.some(c => String(c).toLowerCase().includes('quick')) || item.collection === 'Quick Assets';
+    const isQuick = cats.includes('Quick Assets') || cats.some(c => String(c).toLowerCase().includes('quick'));
 
     onSave({
       ...item,
@@ -161,7 +161,8 @@ export default function EditLinkModal({
       category: categoryString,
       categories: cats,
       description: description.trim(),
-      collection: isQuick ? 'Quick Assets' : (item.collection || 'All Links'),
+      collection: isQuick ? 'Quick Assets' : (item.collection === 'Quick Assets' ? 'All Links' : (item.collection || 'All Links')),
+      kind: isQuick ? 'quick-asset' : (item.kind === 'quick-asset' ? 'link' : item.kind),
       badge: badge.trim(),
       bannerUrl: bannerUrl.trim(),
       favorite: item.favorite,

@@ -2377,7 +2377,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
     if (!item || !item.title?.trim()) return
     setIsEditing(true)
     try {
-      const isQuick = item.kind === 'quick-asset' || item.collection === 'Quick Assets' || item.category === 'Featured Quick Asset' || (item.category && item.category.toLowerCase().includes('quick'))
+      const isQuick = item.collection === 'Quick Assets' || item.category === 'Featured Quick Asset' || (item.category && item.category.toLowerCase().includes('quick'))
 
       const payload = {
         title: item.title.trim(),
@@ -2399,7 +2399,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
       if (!isFallbackId) {
         const response = await fetch(`${API_URL}/${editId}`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
           body: JSON.stringify(payload),
         })
         if (response.ok) {
@@ -2410,7 +2410,7 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
       if (!savedData && !isFallbackId) {
         const postRes = await fetch(API_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
           body: JSON.stringify(payload),
         })
         if (postRes.ok) {
