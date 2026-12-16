@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useMemo, useState } from 'react'
 import Hero from './home/hero'
 import CategoryNav from './home/CategoryNav'
@@ -145,47 +147,36 @@ function downloadBlob(blob, fileName) {
 }
 
 export default function Home() {
-  // ── Auth state ──
-  const [user, setUser] = useState(() => {
+  // ── Auth state (initialized safely for SSR, synced on client mount) ──
+  const [user, setUser] = useState(null)
+  const [pendingAddLink, setPendingAddLink] = useState(false)
+  const [view, setView] = useState('landing')
+
+  useEffect(() => {
+    let currentUser = null
     try {
       const stored = localStorage.getItem('nexio_auth')
       if (stored) {
         const parsed = JSON.parse(stored)
         if (parsed.expiresAt && Date.now() > parsed.expiresAt) {
           localStorage.removeItem('nexio_auth')
-          return null
-        }
-        return parsed
-      }
-      return null
-    } catch {
-      return null
-    }
-  })
-
-  const [pendingAddLink, setPendingAddLink] = useState(false)
-
-  const [view, setView] = useState(() => {
-    try {
-      const stored = localStorage.getItem('nexio_auth');
-      let currentUser = null;
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (!parsed.expiresAt || Date.now() <= parsed.expiresAt) {
-          currentUser = parsed;
+        } else {
+          currentUser = parsed
+          setUser(parsed)
         }
       }
-      const hash = window.location.hash.toLowerCase();
-      if (hash === '#dashboard' || hash === '#app') return currentUser ? 'app' : 'login';
-      if (hash === '#design') return 'design';
-      if (hash === '#ai-tools' || hash === '#ai' || hash === '#ai-design-tools') return 'ai-tools';
-      if (hash === '#editing') return 'editing';
-      if (hash === '#login') return 'login';
     } catch {
-      // fallback
+      // ignore storage errors
     }
-    return 'landing';
-  });
+
+    const hash = window.location.hash.toLowerCase()
+    if (hash === '#dashboard' || hash === '#app') setView(currentUser ? 'app' : 'login')
+    else if (hash === '#design') setView('design')
+    else if (hash === '#ai-tools' || hash === '#ai' || hash === '#ai-design-tools') setView('ai-tools')
+    else if (hash === '#skills') setView('skills')
+    else if (hash === '#editing') setView('editing')
+    else if (hash === '#login') setView('login')
+  }, [])
 
   const handleSetView = (newView, authUser) => {
     let currentUser = authUser !== undefined ? authUser : user;

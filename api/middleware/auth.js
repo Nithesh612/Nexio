@@ -7,6 +7,9 @@ const JWT_SECRET = process.env.JWT_SECRET;
  * Protects POST/PUT/DELETE routes — only authenticated admin can write.
  */
 const requireAuth = (req, res, next) => {
+    if (!JWT_SECRET) {
+        return res.status(500).json({ error: "Server authentication configuration error." });
+    }
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {

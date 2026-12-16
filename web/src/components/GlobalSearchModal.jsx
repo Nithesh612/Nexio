@@ -588,7 +588,7 @@ export default function GlobalSearchModal({ isOpen, onClose, links, onOpenLink }
               filteredResults.map((item, index) => {
                 return (
                   <div
-                    key={item.id || index}
+                    key={`${item.id || item._id || 'item'}-${index}`}
                     className={`search-result-item ${index === selectedIndex ? 'selected' : ''}`}
                     onMouseEnter={() => setSelectedIndex(index)}
                     onClick={() => {

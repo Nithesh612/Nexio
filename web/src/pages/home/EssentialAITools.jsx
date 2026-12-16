@@ -208,12 +208,12 @@ export default function EssentialAITools({ onNavigateToDesign }) {
       const maxScroll = el.scrollWidth - el.clientWidth;
       if (maxScroll <= 0) return;
 
-      if (el.scrollLeft >= maxScroll - 8) {
-        el.scrollTo({ left: 0, behavior: 'smooth' });
+      if (el.scrollLeft <= 8) {
+        el.scrollTo({ left: maxScroll, behavior: 'smooth' });
       } else {
         const card = el.firstElementChild;
         const step = card ? card.offsetWidth + 20 : 320;
-        el.scrollBy({ left: step, behavior: 'smooth' });
+        el.scrollBy({ left: -step, behavior: 'smooth' });
       }
     }, 3000);
 

@@ -4,6 +4,11 @@ const mongoose = require("mongoose");
 require("dotenv").config({ quiet: true });
 require("./db");
 
+if (require.main === module && !process.env.JWT_SECRET) {
+    console.error("FATAL: JWT_SECRET environment variable is not configured.");
+    process.exit(1);
+}
+
 const hubRoutes = require("./routes/hub");
 const userRoutes = require("./routes/users");
 const editingRoutes = require("./routes/editing/editing");
@@ -78,9 +83,9 @@ const corsOptions = {
         if (!origin) return callback(null, true);
         if (
             allowedOrigins.includes(origin) ||
-            origin.endsWith(".vercel.app") ||
-            origin.includes("localhost") ||
-            origin.includes("127.0.0.1")
+            (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL) ||
+            origin.startsWith("http://localhost:") ||
+            origin.startsWith("http://127.0.0.1:")
         ) {
             return callback(null, true);
         }

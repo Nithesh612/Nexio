@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useState, useRef } from 'react'
 import gsap from 'gsap'
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist'
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import Pagination from '../components/Pagination'
 import {
   ArrowUpRight,
@@ -48,7 +47,9 @@ import { API_BASE_URL, API_URL, authHeaders } from '../config/api'
 import NexioLogo, { NexioMark } from '../components/NexioLogo'
 import { FEATURED_QUICK_ASSETS } from '../config/featuredQuickAssets'
 import './DashboardPage.css'
-GlobalWorkerOptions.workerSrc = pdfWorkerUrl
+if (typeof window !== 'undefined') {
+  GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+}
 
 const navGroups = [
   {
@@ -1753,6 +1754,7 @@ function addDeletedQuickAsset(id, url) {
 
 export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateToEditing }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false)
+  const [previewItem, setPreviewItem] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const sidebarNavRef = useRef(null)
@@ -2178,10 +2180,46 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
     const favPct = totalCount ? Math.round((favoriteCount / totalCount) * 100) : 0
 
     const liveMeta = [
-      { value: String(totalCount), delta: 'All resources' },
-      { value: String(savedCount), delta: `${savedPct}% of library` },
-      { value: String(typeCount), delta: 'Active collections' },
-      { value: String(favoriteCount), delta: `${favPct}% starred` },
+      {
+        value: String(totalCount),
+        delta: 'All resources',
+        pill: 'Live',
+        gradient: 'linear-gradient(145deg, #8b5cf6, #6d28d9)',
+        shadowColor: 'rgba(109, 40, 217, 0.28)',
+        pillBg: 'rgba(124, 58, 237, 0.10)',
+        pillColor: '#6d28d9',
+        sparkColor: '#6d28d9',
+      },
+      {
+        value: String(savedCount),
+        delta: `${savedPct}% of library`,
+        pill: `${savedPct}%`,
+        gradient: 'linear-gradient(145deg, #60a5fa, #2563eb)',
+        shadowColor: 'rgba(37, 99, 235, 0.28)',
+        pillBg: 'rgba(37, 99, 235, 0.10)',
+        pillColor: '#2563eb',
+        sparkColor: '#2563eb',
+      },
+      {
+        value: String(typeCount),
+        delta: 'Active collections',
+        pill: 'Active',
+        gradient: 'linear-gradient(145deg, #fbbf24, #b45309)',
+        shadowColor: 'rgba(180, 83, 9, 0.28)',
+        pillBg: 'rgba(217, 119, 6, 0.12)',
+        pillColor: '#b45309',
+        sparkColor: '#b45309',
+      },
+      {
+        value: String(favoriteCount),
+        delta: `${favPct}% starred`,
+        pill: `${favPct}%`,
+        gradient: 'linear-gradient(145deg, #34d399, #059669)',
+        shadowColor: 'rgba(5, 150, 105, 0.28)',
+        pillBg: 'rgba(5, 150, 105, 0.10)',
+        pillColor: '#059669',
+        sparkColor: '#059669',
+      },
     ]
 
     return stats.map((stat, index) => ({
@@ -3021,15 +3059,37 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
 
           {activeNav === 'AI Tools' ? <AIToolsManager /> : <>
             <div className="stats-grid">
-              {liveStats.map(({ label, value, delta, accent, icon: Icon }) => (
+              {liveStats.map(({ label, value, delta, pill, gradient, shadowColor, pillBg, pillColor, sparkColor, icon: Icon }) => (
                 <div className="stat-card" key={label}>
-                  <div className="stat-icon" style={{ '--icon-color': accent }}>
-                    <Icon size={16} strokeWidth={2.2} />
-                  </div>
-                  <div className="stat-main">
-                    <div className="stat-value">{value}</div>
+                  <div className="stat-watermark" aria-hidden="true" />
+                  <div className="stat-top">
                     <div className="stat-label">{label}</div>
+                    <div
+                      className="stat-icon"
+                      style={{
+                        background: gradient,
+                        boxShadow: `0 6px 14px ${shadowColor}, inset 0 2px 3px rgba(255,255,255,0.35)`,
+                      }}
+                    >
+                      <Icon size={17} strokeWidth={2.2} color="#ffffff" />
+                    </div>
+                  </div>
+                  <div className="stat-mid">
+                    <div className="stat-value">{value}</div>
+                    <span className="stat-pill" style={{ background: pillBg, color: pillColor }}>
+                      {pill}
+                    </span>
+                  </div>
+                  <div className="stat-bottom">
                     <div className="stat-delta">{delta}</div>
+                    <svg className="stat-spark" width="66" height="22" viewBox="0 0 66 22" fill="none" aria-hidden="true">
+                      <path
+                        d="M2 18 C12 16, 18 14, 26 12 C34 10, 42 11, 50 7 C56 4, 60 3, 64 2"
+                        stroke={sparkColor}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </div>
                 </div>
               ))}
@@ -3088,24 +3148,80 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
 
                 <div className="bento-card">
                   <div className="bento-card-head">
-                    <h3 className="bento-card-title">Top Collections</h3>
-                    <span className="bento-card-sub">Live breakdown</span>
+                    <div>
+                      <h3 className="bento-card-title">Top Collections</h3>
+                      <span style={{ fontSize: '0.73rem', color: '#64748b' }}>Click any collection to filter</span>
+                    </div>
+                    <span className="bento-card-sub" style={{ background: '#f1f5f9', padding: '3px 9px', borderRadius: '999px', fontWeight: 700, color: '#334155' }}>
+                      Live breakdown
+                    </span>
                   </div>
                   <div className="bento-bar-list">
-                    {categoryBreakdown.map((seg) => (
-                      <div className="bento-bar-row" key={seg.name}>
+                    {categoryBreakdown.map((seg, idx) => (
+                      <button
+                        type="button"
+                        className={`bento-bar-row ${activeFilter === seg.name ? 'active' : ''}`}
+                        key={seg.name}
+                        onClick={() => setActiveFilter(activeFilter === seg.name ? 'All' : seg.name)}
+                      >
                         <div className="bento-bar-meta">
-                          <span>{seg.name}</span>
-                          <span>{seg.count} ({seg.pct}%)</span>
+                          <span className="bento-bar-name-wrap">
+                            <span className="bento-bar-rank">{String(idx + 1).padStart(2, '0')}</span>
+                            <span className="bento-bar-dot" style={{ background: seg.color }} />
+                            <span className="bento-bar-name">{seg.name}</span>
+                          </span>
+                          <span className="bento-bar-stats">
+                            <span className="bento-bar-count">{seg.count} links</span>
+                            <span
+                              className="bento-bar-pct"
+                              style={{ background: `${seg.color}18`, color: seg.color }}
+                            >
+                              {seg.pct}%
+                            </span>
+                          </span>
                         </div>
                         <div className="bento-bar-track">
                           <div
                             className="bento-bar-fill"
-                            style={{ width: `${Math.max(seg.pct, 4)}%`, background: seg.color }}
+                            style={{
+                              width: `${Math.max(seg.pct, 4)}%`,
+                              background: `linear-gradient(90deg, ${seg.color}, ${seg.color}cc)`,
+                            }}
                           />
                         </div>
-                      </div>
+                      </button>
                     ))}
+                  </div>
+                  <div
+                    style={{
+                      marginTop: '12px',
+                      paddingTop: '10px',
+                      borderTop: '1px solid #f1f5f9',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: '0.75rem',
+                      color: '#64748b',
+                    }}
+                  >
+                    <span>Showing top {categoryBreakdown.length} collections ({liveLinks.length} total links)</span>
+                    {activeFilter !== 'All' && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveFilter('All')}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#2563eb',
+                          fontWeight: 700,
+                          fontSize: '0.75rem',
+                          cursor: 'pointer',
+                          padding: 0,
+                        }}
+                      >
+                        Reset filter
+                      </button>
+                    )}
                   </div>
                 </div>
               </section>
@@ -3228,24 +3344,81 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
                 </div>
               </div>
 
-              <div className="chip-search-bar">
-                <Search size={16} className="chip-search-icon" />
-                <input
-                  type="text"
-                  placeholder="Filter by title, URL or tags..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-                {searchQuery && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <div className="chip-search-bar">
+                  <Search size={16} className="chip-search-icon" />
+                  <input
+                    type="text"
+                    placeholder="Filter by title, URL or tags..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="chip-search-clear"
+                      onClick={() => setSearchQuery('')}
+                      title="Clear search"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="View mode"
+                  style={{
+                    display: 'inline-flex',
+                    background: '#f1f5f9',
+                    padding: '3px',
+                    borderRadius: '10px',
+                    border: '1px solid #e2e8f0',
+                  }}
+                >
                   <button
                     type="button"
-                    className="chip-search-clear"
-                    onClick={() => setSearchQuery('')}
-                    title="Clear search"
+                    onClick={() => setViewMode('grid')}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '5px 10px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: viewMode === 'grid' ? '#ffffff' : 'transparent',
+                      color: viewMode === 'grid' ? '#0f172a' : '#64748b',
+                      boxShadow: viewMode === 'grid' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none',
+                    }}
                   >
-                    <X size={14} />
+                    <LayoutGrid size={13} />
+                    Grid
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('table')}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      padding: '5px 10px',
+                      borderRadius: '7px',
+                      border: 'none',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      background: viewMode === 'table' ? '#ffffff' : 'transparent',
+                      color: viewMode === 'table' ? '#0f172a' : '#64748b',
+                      boxShadow: viewMode === 'table' ? '0 1px 3px rgba(15,23,42,0.08)' : 'none',
+                    }}
+                  >
+                    <FileText size={13} />
+                    Table
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -3354,6 +3527,64 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
                       <span>Add New Link</span>
                     </button>
                   </div>
+                ) : viewMode === 'table' ? (
+                  <div style={{ gridColumn: '1 / -1', overflowX: 'auto', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.82rem', textAlign: 'left' }}>
+                      <thead>
+                        <tr style={{ borderBottom: '1px solid #e2e8f0', background: '#f8fafc', color: '#475569' }}>
+                          <th style={{ padding: '10px 14px', fontWeight: 700 }}>Link</th>
+                          <th style={{ padding: '10px 14px', fontWeight: 700 }}>Category</th>
+                          <th style={{ padding: '10px 14px', fontWeight: 700 }}>Badge</th>
+                          <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right' }}>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {visibleLinks.map((item) => (
+                          <tr
+                            key={item.id || item._id}
+                            onClick={() => setPreviewItem(item)}
+                            style={{ borderBottom: '1px solid #f1f5f9', cursor: 'pointer' }}
+                          >
+                            <td style={{ padding: '10px 14px' }}>
+                              <div style={{ fontWeight: 700, color: '#0f172a' }}>{item.title}</div>
+                              <div style={{ fontSize: '0.74rem', color: '#64748b', maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.url}</div>
+                            </td>
+                            <td style={{ padding: '10px 14px' }}>
+                              <span style={{ padding: '2px 8px', borderRadius: '999px', background: '#f1f5f9', color: '#334155', fontSize: '0.72rem', fontWeight: 600 }}>
+                                {item.category || 'General'}
+                              </span>
+                            </td>
+                            <td style={{ padding: '10px 14px', color: '#64748b', fontSize: '0.75rem', fontWeight: 600 }}>
+                              {item.badge || '—'}
+                            </td>
+                            <td style={{ padding: '10px 14px', textAlign: 'right', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
+                              <button
+                                type="button"
+                                onClick={() => setPreviewItem(item)}
+                                style={{ padding: '4px 8px', marginRight: '6px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                Preview
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleOpenService(item)}
+                                style={{ padding: '4px 8px', marginRight: '6px', borderRadius: '6px', border: 'none', background: '#0f172a', color: '#ffffff', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                Open
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleEditService(item)}
+                                style={{ padding: '4px 8px', borderRadius: '6px', border: '1px solid #e2e8f0', background: '#ffffff', fontSize: '0.72rem', fontWeight: 600, cursor: 'pointer' }}
+                              >
+                                Edit
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 ) : visibleLinks.map((item) => (
                   <DashboardLinkCard
                     key={item.id || item._id}
@@ -3419,6 +3650,105 @@ export default function DashboardPage({ onBack, onAddLink, onLogout, onNavigateT
         onSave={confirmEdit}
         isSubmitting={isEditing}
       />
+
+      {previewItem && (
+        <div
+          onClick={() => setPreviewItem(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.35)',
+            backdropFilter: 'blur(3px)',
+            zIndex: 80,
+            display: 'flex',
+            justifyContent: 'flex-end',
+          }}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              maxWidth: '400px',
+              height: '100%',
+              background: '#ffffff',
+              boxShadow: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+              padding: '22px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              overflowY: 'auto',
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#64748b' }}>
+                  Quick Preview
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewItem(null)}
+                  style={{ border: '1px solid #e2e8f0', background: '#f8fafc', borderRadius: '8px', padding: '5px', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              <h3 style={{ margin: '0 0 6px', fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>{previewItem.title}</h3>
+              <a
+                href={previewItem.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: '0.8rem', color: '#2563eb', wordBreak: 'break-all', textDecoration: 'none' }}
+              >
+                {previewItem.url}
+              </a>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', margin: '14px 0' }}>
+                <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#f1f5f9', color: '#334155', fontSize: '0.75rem', fontWeight: 600 }}>
+                  {previewItem.category || 'General'}
+                </span>
+                {previewItem.badge && (
+                  <span style={{ padding: '3px 10px', borderRadius: '999px', background: '#fef3c7', color: '#92400e', fontSize: '0.75rem', fontWeight: 700 }}>
+                    {previewItem.badge}
+                  </span>
+                )}
+              </div>
+              <p style={{ fontSize: '0.86rem', lineHeight: 1.6, color: '#475569', margin: 0 }}>
+                {previewItem.description || 'No description provided.'}
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '8px', paddingTop: '16px', borderTop: '1px solid #f1f5f9' }}>
+              <button
+                type="button"
+                onClick={() => handleOpenService(previewItem)}
+                style={{ flex: 1, padding: '10px 14px', borderRadius: '10px', border: 'none', background: '#0f172a', color: '#ffffff', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer' }}
+              >
+                Open Service
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = previewItem
+                  setPreviewItem(null)
+                  handleEditService(target)
+                }}
+                style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid #e2e8f0', background: '#ffffff', color: '#0f172a', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = previewItem
+                  setPreviewItem(null)
+                  handleDeleteService(target)
+                }}
+                style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer' }}
+              >
+                Delete
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
 
       <GlobalSearchModal
         isOpen={isSearchModalOpen}

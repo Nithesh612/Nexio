@@ -89,10 +89,7 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
     return null
   }
 
-  const [currentUser, setCurrentUser] = useState(() => {
-    if (user !== undefined && user !== null) return user
-    return getStoredUser()
-  })
+  const [currentUser, setCurrentUser] = useState(user ?? null)
 
   useEffect(() => {
     if (user !== undefined) {

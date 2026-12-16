@@ -1,7 +1,40 @@
 const express = require("express");
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const router = express.Router();
+
+const loginAttempts = new Map();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 10;
+
+const loginRateLimiter = (req, res, next) => {
+    const ip = req.ip || req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown";
+    const now = Date.now();
+    const record = loginAttempts.get(ip) || { count: 0, resetTime: now + LOGIN_WINDOW_MS };
+
+    if (now > record.resetTime) {
+        record.count = 1;
+        record.resetTime = now + LOGIN_WINDOW_MS;
+    } else {
+        record.count += 1;
+    }
+    loginAttempts.set(ip, record);
+
+    if (record.count > MAX_LOGIN_ATTEMPTS) {
+        return res.status(429).json({
+            error: "Too many login attempts. Please try again in 15 minutes."
+        });
+    }
+    next();
+};
+
+const safeCompare = (a, b) => {
+    const bufA = Buffer.from(String(a));
+    const bufB = Buffer.from(String(b));
+    if (bufA.length !== bufB.length) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+};
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -32,7 +65,7 @@ userSchema.set('toJSON', {
 const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 // POST login authentication — returns JWT token
-router.post("/login", async (req, res) => {
+router.post("/login", loginRateLimiter, async (req, res) => {
     try {
         const { email, password } = req.body;
 
@@ -43,8 +76,8 @@ router.post("/login", async (req, res) => {
         const envUser = process.env.ADMIN_ID;
         const envPass = process.env.ADMIN_PASSWORD;
 
-        // Direct match with .env admin credentials only
-        if (envUser && envPass && email.trim().toLowerCase() === envUser.trim().toLowerCase() && password === envPass) {
+        // Direct match with .env admin credentials only (timing-safe)
+        if (envUser && envPass && email.trim().toLowerCase() === envUser.trim().toLowerCase() && safeCompare(password, envPass)) {
             const userData = {
                 email: envUser,
                 name: envUser.split('@')[0],
