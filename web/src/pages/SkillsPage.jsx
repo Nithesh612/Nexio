@@ -525,7 +525,7 @@ export default function SkillsPage({
                       <span>Details & Docs</span>
                     </button>
                     <a
-                      href={skill.url || skill.command || '#'}
+                      href={skill.url || '#'}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all"

@@ -1,6 +1,7 @@
 import '../index.css';
 
 export const metadata = {
+  metadataBase: new URL('https://nexio-hub.vercel.app'),
   title: 'Nexio Hub | Curated Bookmarks, AI Tools & Creative Assets',
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
@@ -31,9 +32,10 @@ export const metadata = {
     images: [
       {
         url: 'https://nexio-hub.vercel.app/og-image.jpg',
-        width: 1200,
-        height: 675,
+        width: 1376,
+        height: 768,
         type: 'image/jpeg',
+        alt: 'Nexio Hub — Curated Bookmarks, AI Tools & Creative Assets',
       },
     ],
   },

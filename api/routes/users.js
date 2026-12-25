@@ -21,6 +21,12 @@ const loginRateLimiter = (req, res, next) => {
     }
     loginAttempts.set(ip, record);
 
+    if (loginAttempts.size > 1000) {
+        for (const [key, val] of loginAttempts.entries()) {
+            if (now > val.resetTime) loginAttempts.delete(key);
+        }
+    }
+
     if (record.count > MAX_LOGIN_ATTEMPTS) {
         return res.status(429).json({
             error: "Too many login attempts. Please try again in 15 minutes."
@@ -93,6 +99,15 @@ router.post("/login", loginRateLimiter, async (req, res) => {
                 { expiresIn: process.env.JWT_EXPIRES_IN || "24h" }
             );
 
+            const isProd = process.env.NODE_ENV === "production";
+            res.cookie("nexio_token", token, {
+                httpOnly: true,
+                secure: isProd,
+                sameSite: isProd ? "none" : "lax",
+                maxAge: 24 * 60 * 60 * 1000,
+                path: "/"
+            });
+
             return res.json({
                 success: true,
                 message: "Login successful",
@@ -105,6 +120,18 @@ router.post("/login", loginRateLimiter, async (req, res) => {
     } catch (error) {
         res.status(500).json({ error: "Login failed. Please try again." });
     }
+});
+
+// POST logout — clears HttpOnly auth cookie
+router.post("/logout", (req, res) => {
+    const isProd = process.env.NODE_ENV === "production";
+    res.clearCookie("nexio_token", {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: isProd ? "none" : "lax",
+        path: "/"
+    });
+    return res.json({ success: true, message: "Logged out." });
 });
 
 module.exports = router;

@@ -461,7 +461,7 @@ router.get("/", async (req, res) => {
 
         if (collection && collection.trim()) {
             linkQuery.collection = new RegExp(collection.trim(), 'i');
-            quickQuery.collection = new RegExp(collection.trim(), 'i');
+            quickQuery.collection = new RegExp(collection.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
         }
 
         const [links, quickAssets] = await Promise.all([

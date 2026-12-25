@@ -16,12 +16,7 @@ export default function Header({ currentView = 'landing', onNavigate, onAddLink,
   const navRef = useRef(null)
   const pillRef = useRef(null)
   const linkRefs = useRef({})
-  const [pillStyle, setPillStyle] = useState(() => {
-    const prev = typeof window !== 'undefined' ? window.__nexioNavPillRect : null
-    return prev
-      ? { left: prev.left, width: prev.width, opacity: 1, animate: false }
-      : { left: 0, width: 0, opacity: 0, animate: false }
-  })
+  const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, opacity: 0, animate: false })
 
   useLayoutEffect(() => {
     const activeEl = linkRefs.current[currentView]
